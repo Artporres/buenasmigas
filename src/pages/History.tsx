@@ -6,7 +6,7 @@ import { foodName, useI18n } from '@/i18n'
 import { fmtDayLabel, toISODate } from '@/lib/format'
 import { FOOD_CATEGORIES, MEAL_TYPES } from '@/lib/constants'
 import type { FoodCategory, MealType } from '@/lib/types'
-import { Button, Card, Chip, EmptyState, Field, Input, Select, Spinner } from '@/components/ui'
+import { Button, Card, Chip, EmptyState, Field, Input, MealIcon, Select, Spinner } from '@/components/ui'
 import { Page } from '@/components/Layout'
 import { MealCard } from '@/components/MealCard'
 
@@ -84,7 +84,12 @@ export function History() {
             <div className="flex flex-wrap gap-1.5">
               <Chip active={mealType === 'all'} onClick={() => setMealType('all')}>{t('common.all')}</Chip>
               {MEAL_TYPES.map((m) => (
-                <Chip key={m} active={mealType === m} onClick={() => setMealType(m)}>{t('meal.' + m)}</Chip>
+                <Chip key={m} active={mealType === m} onClick={() => setMealType(m)}>
+                  <span className="inline-flex items-center gap-1.5">
+                    <MealIcon type={m} size={13} />
+                    {t('meal.' + m)}
+                  </span>
+                </Chip>
               ))}
             </div>
           </div>
