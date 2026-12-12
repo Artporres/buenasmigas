@@ -1,48 +1,45 @@
-# Prompt para las imágenes que faltan
+# Las imágenes de la app
 
-Ya están los 79 alimentos, las 7 portadas de receta y los 4 tipos de comida. Quedan
-**9 imágenes, las de categoría**, y son las menos urgentes de todas: esa imagen solo
-aparece cuando un alimento **no** tiene foto propia, y como los 79 del catálogo ya la
-tienen, hoy no se vería ninguna. Solo saldría en los alimentos que creéis vosotros a
-mano y dejéis sin foto. Se dibujan a 36 píxeles.
+Ya no falta ninguna. Son **99**, todas hechas con Gemini y convertidas a WebP:
 
-Pídele que escriba debajo de cada imagen a qué corresponde.
+| Grupo | Cuántas | Dónde sale |
+| --- | --- | --- |
+| Alimentos | 79 | Lista de alimentos, fichas, recetas, planificador |
+| Portadas de receta | 7 | Cabecera de cada receta, una por categoría |
+| Tipos de comida | 4 | Junto a «Desayuno», «Comida», «Merienda» y «Cena» |
+| Categorías | 9 | Solo de recambio, en un alimento sin foto propia |
 
----
+Las de categoría no se ven hoy en ningún sitio: la app las usa cuando un alimento no
+tiene foto, y los 79 del catálogo la tienen. Aparecerán en los alimentos que añadáis
+vosotros a mano.
 
-## Las 9 categorías
+## Si añadís un alimento nuevo
 
-> Necesito 9 bodegones pequeños para los grupos de alimentos de una app infantil.
-> Escribe debajo de cada uno a qué grupo corresponde.
->
-> - Fotografía realista, cenital, cuadrada 1:1, 1024 × 1024 px.
-> - Fondo liso crema **#FAF8F3**, luz suave, sin texto ni manos.
-> - **Tres o cuatro piezas** del grupo, agrupadas en el centro, nada más.
->
-> 1. **Frutas** — manzana, plátano y fresas.
-> 2. **Verduras** — zanahoria, brócoli y calabacín.
-> 3. **Cereales y granos** — un cuenco de arroz, otro de avena y una rebanada de pan.
-> 4. **Carne** — un filete, una pechuga y una chuleta, crudos.
-> 5. **Pescado** — dos lomos de pescado blanco y uno de salmón, crudos.
-> 6. **Huevos** — dos huevos enteros y uno abierto en su cáscara.
-> 7. **Legumbres** — tres montoncitos: lentejas, garbanzos y alubias blancas.
-> 8. **Lácteos** — un vaso de leche, un cuenco de yogur y una cuña de queso.
-> 9. **Otros alimentos** — una aceitera, unas ramas de canela y un cuenco de crema de
->    frutos secos.
-
----
-
-## Dónde van los archivos
-
-Se sueltan en `src/assets/` y la app los recoge sola, sin tocar código:
+La app encuentra la imagen sola, por el nombre, sin tocar código. Basta con dejar el
+archivo donde toca y con el nombre que toca:
 
 | Imagen | Carpeta | Nombre |
 | --- | --- | --- |
-| Portada de receta | `src/assets/recipes/` | `breakfast.webp`, `lunch.webp`, `dinner.webp`, `snack.webp`, `puree.webp`, `finger-food.webp`, `other.webp` — **hechas** |
-| Tipo de comida | `src/assets/meals/` | `breakfast.webp`, `lunch.webp`, `snack.webp`, `dinner.webp` — **hechas** |
-| Categoría | `src/assets/cats/` | `fruits.webp`, `vegetables.webp`, `grains.webp`, `meat.webp`, `fish.webp`, `eggs.webp`, `legumes.webp`, `dairy.webp`, `other.webp` |
-| Alimento | `src/assets/foods/` | el nombre **en inglés** del catálogo, en minúsculas y con guiones |
+| Alimento | `src/assets/foods/` | el nombre **en inglés** del catálogo, en minúsculas y con guiones: `Olive oil` → `olive-oil.webp`, `Soy / tofu` → `soy-tofu.webp` |
+| Portada de receta | `src/assets/recipes/` | `breakfast`, `lunch`, `dinner`, `snack`, `puree`, `finger-food`, `other` |
+| Tipo de comida | `src/assets/meals/` | `breakfast`, `lunch`, `snack`, `dinner` |
+| Categoría | `src/assets/cats/` | `fruits`, `vegetables`, `grains`, `meat`, `fish`, `eggs`, `legumes`, `dairy`, `other` |
 
-Las fotos llegan en JPG y se convierten a WebP antes de entrar al repositorio: 800 ×
-800 las cuadradas, 1600 × 900 las portadas. Ver `docs/prompt-imagenes.md` para el
-detalle de la conversión y de por qué viven en `src/assets` y no en `public/`.
+Si el nombre no cuadra, no se rompe nada: sale el emoji de siempre.
+
+## Cómo se piden y se preparan
+
+El prompt que funcionó, con el estilo (fondo crema **#FAF8F3**, cenital, sin manos ni
+texto) y la razón de cada medida, está en `prompt-imagenes.md`. Dos cosas aprendidas
+por el camino:
+
+- **Pídele que escriba debajo de cada imagen a qué corresponde.** Sin eso, cuatro
+  pescados blancos o dos aves son indistinguibles y hay que adivinar.
+- **Di que se distingan entre sí** cuando varias imágenes de un mismo bloque puedan
+  parecerse. Los cuatro tipos de comida salen a 23 píxeles: ahí solo sobrevive el
+  color, así que cada uno lleva el suyo.
+
+Las fotos llegan en JPG y se convierten antes de entrar al repositorio: 800 × 800 las
+cuadradas, 1600 × 900 las portadas, WebP de calidad 80. Pesan entre 6 y 40 KB y viven
+en `src/assets`, no en `public/`, para que Vite las versione y queden fuera de la
+caché del service worker.
