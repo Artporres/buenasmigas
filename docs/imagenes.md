@@ -1,149 +1,166 @@
 # Imágenes que necesita LittleBites
 
-Lista para ir tachando. Los nombres de archivo son una propuesta: lo que cuenta
-es que haya una imagen por cada línea. Las líneas de prompt para cada una
-están en prompt-imagenes.md.
+**Todas hechas, diciembre de 2026.** Esta lista nació para ir tachando y ya está
+tachada entera; se queda como índice de qué imagen corresponde a qué archivo, que es
+lo que hace falta el día que añadáis un alimento nuevo. El prompt con el que se
+pidieron está en `prompt-imagenes.md`, y el resumen de todo, en
+`prompt-imagenes-restantes.md`.
 
 Los archivos van en `src/assets/`, y basta con soltarlos ahí: la app los coge
 sola. Ver `src/assets/README.md`.
 
-## 1. Alimentos (72)
+## 1. Alimentos (79)
 
-Una por alimento del catálogo. Van en `foods.image_url`, que ya existe y hoy
-está vacío en los 72. Cuando falta, la app enseña el emoji de la categoría.
+Una por alimento del catálogo. La app las encuentra por el nombre en inglés del
+alimento; `foods.image_url` queda libre para las fotos que hagáis vosotros, que mandan
+sobre éstas. Cuando no hay ninguna de las dos, sale el emoji de la categoría.
 
 ### Frutas (16)
 
-- [ ] Manzana — `foods/apple.webp`
-- [ ] Pera — `foods/pear.webp`
-- [ ] Plátano — `foods/banana.webp`
-- [ ] Aguacate — `foods/avocado.webp`
-- [ ] Melocotón — `foods/peach.webp`
-- [ ] Ciruela — `foods/plum.webp`
-- [ ] Melón — `foods/melon.webp`
-- [ ] Sandía — `foods/watermelon.webp`
-- [ ] Naranja — `foods/orange.webp`
-- [ ] Mandarina — `foods/mandarin.webp`
-- [ ] Fresa — `foods/strawberry.webp`
-- [ ] Arándano — `foods/blueberry.webp`
-- [ ] Uva — `foods/grape.webp`
-- [ ] Mango — `foods/mango.webp`
-- [ ] Kiwi — `foods/kiwi.webp`
-- [ ] Albaricoque — `foods/apricot.webp`
+- [x] Manzana — `foods/apple.webp`
+- [x] Pera — `foods/pear.webp`
+- [x] Plátano — `foods/banana.webp`
+- [x] Aguacate — `foods/avocado.webp`
+- [x] Melocotón — `foods/peach.webp`
+- [x] Ciruela — `foods/plum.webp`
+- [x] Melón — `foods/melon.webp`
+- [x] Sandía — `foods/watermelon.webp`
+- [x] Naranja — `foods/orange.webp`
+- [x] Mandarina — `foods/mandarin.webp`
+- [x] Fresa — `foods/strawberry.webp`
+- [x] Arándano — `foods/blueberry.webp`
+- [x] Uva — `foods/grape.webp`
+- [x] Mango — `foods/mango.webp`
+- [x] Kiwi — `foods/kiwi.webp`
+- [x] Albaricoque — `foods/apricot.webp`
 
 ### Verduras (16)
 
-- [ ] Zanahoria — `foods/carrot.webp`
-- [ ] Patata — `foods/potato.webp`
-- [ ] Boniato — `foods/sweet-potato.webp`
-- [ ] Calabacín — `foods/zucchini.webp`
-- [ ] Calabaza — `foods/pumpkin.webp`
-- [ ] Judía verde — `foods/green-bean.webp`
-- [ ] Brócoli — `foods/broccoli.webp`
-- [ ] Coliflor — `foods/cauliflower.webp`
-- [ ] Espinaca — `foods/spinach.webp`
-- [ ] Puerro — `foods/leek.webp`
-- [ ] Cebolla — `foods/onion.webp`
-- [ ] Tomate — `foods/tomato.webp`
-- [ ] Guisante — `foods/pea.webp`
-- [ ] Remolacha — `foods/beetroot.webp`
-- [ ] Pepino — `foods/cucumber.webp`
-- [ ] Pimiento rojo — `foods/red-pepper.webp`
+- [x] Zanahoria — `foods/carrot.webp`
+- [x] Patata — `foods/potato.webp`
+- [x] Boniato — `foods/sweet-potato.webp`
+- [x] Calabacín — `foods/zucchini.webp`
+- [x] Calabaza — `foods/pumpkin.webp`
+- [x] Judía verde — `foods/green-bean.webp`
+- [x] Brócoli — `foods/broccoli.webp`
+- [x] Coliflor — `foods/cauliflower.webp`
+- [x] Espinaca — `foods/spinach.webp`
+- [x] Puerro — `foods/leek.webp`
+- [x] Cebolla — `foods/onion.webp`
+- [x] Tomate — `foods/tomato.webp`
+- [x] Guisante — `foods/pea.webp`
+- [x] Remolacha — `foods/beetroot.webp`
+- [x] Pepino — `foods/cucumber.webp`
+- [x] Pimiento rojo — `foods/red-pepper.webp`
 
 ### Cereales (9)
 
-- [ ] Arroz — `foods/rice.webp`
-- [ ] Avena — `foods/oats.webp`
-- [ ] Pasta de trigo — `foods/wheat-pasta.webp`
-- [ ] Pan — `foods/bread.webp`
-- [ ] Maíz — `foods/corn.webp`
-- [ ] Quinoa — `foods/quinoa.webp`
-- [ ] Mijo — `foods/millet.webp`
-- [ ] Cuscús — `foods/couscous.webp`
-- [ ] Trigo sarraceno — `foods/buckwheat.webp`
+- [x] Arroz — `foods/rice.webp`
+- [x] Avena — `foods/oats.webp`
+- [x] Pasta de trigo — `foods/wheat-pasta.webp`
+- [x] Pan — `foods/bread.webp`
+- [x] Maíz — `foods/corn.webp`
+- [x] Quinoa — `foods/quinoa.webp`
+- [x] Mijo — `foods/millet.webp`
+- [x] Cuscús — `foods/couscous.webp`
+- [x] Trigo sarraceno — `foods/buckwheat.webp`
 
 ### Carne (6)
 
-- [ ] Pollo — `foods/chicken.webp`
-- [ ] Pavo — `foods/turkey.webp`
-- [ ] Ternera — `foods/beef.webp`
-- [ ] Cordero — `foods/lamb.webp`
-- [ ] Conejo — `foods/rabbit.webp`
-- [ ] Cerdo — `foods/pork.webp`
+- [x] Pollo — `foods/chicken.webp`
+- [x] Pavo — `foods/turkey.webp`
+- [x] Ternera — `foods/beef.webp`
+- [x] Cordero — `foods/lamb.webp`
+- [x] Conejo — `foods/rabbit.webp`
+- [x] Cerdo — `foods/pork.webp`
 
 ### Pescado (6)
 
-- [ ] Merluza — `foods/hake.webp`
-- [ ] Bacalao — `foods/cod.webp`
-- [ ] Lenguado — `foods/sole.webp`
-- [ ] Salmón — `foods/salmon.webp`
-- [ ] Dorada — `foods/sea-bream.webp`
-- [ ] Sardina — `foods/sardine.webp`
+- [x] Merluza — `foods/hake.webp`
+- [x] Bacalao — `foods/cod.webp`
+- [x] Lenguado — `foods/sole.webp`
+- [x] Salmón — `foods/salmon.webp`
+- [x] Dorada — `foods/sea-bream.webp`
+- [x] Sardina — `foods/sardine.webp`
 
 ### Huevos (2)
 
-- [ ] Yema de huevo — `foods/egg-yolk.webp`
-- [ ] Huevo entero — `foods/whole-egg.webp`
+- [x] Yema de huevo — `foods/egg-yolk.webp`
+- [x] Huevo entero — `foods/whole-egg.webp`
 
 ### Legumbres (6)
 
-- [ ] Lentejas — `foods/lentils.webp`
-- [ ] Garbanzos — `foods/chickpeas.webp`
-- [ ] Alubias blancas — `foods/white-beans.webp`
-- [ ] Lentejas verdes — `foods/green-lentils.webp`
-- [ ] Soja / tofu — `foods/soy-tofu.webp`
-- [ ] Cacahuete — `foods/peanut.webp`
+- [x] Lentejas — `foods/lentils.webp`
+- [x] Garbanzos — `foods/chickpeas.webp`
+- [x] Alubias blancas — `foods/white-beans.webp`
+- [x] Lentejas verdes — `foods/green-lentils.webp`
+- [x] Soja / tofu — `foods/soy-tofu.webp`
+- [x] Cacahuete — `foods/peanut.webp`
 
-### Lácteos (5)
+### Lácteos (6)
 
-- [ ] Yogur natural — `foods/plain-yoghurt.webp`
-- [ ] Queso fresco — `foods/fresh-cheese.webp`
-- [ ] Queso curado — `foods/cured-cheese.webp`
-- [ ] Leche de vaca — `foods/cow-milk.webp`
-- [ ] Mantequilla — `foods/butter.webp`
+- [x] Kéfir — `foods/kefir.webp`
+- [x] Yogur natural — `foods/plain-yoghurt.webp`
+- [x] Queso fresco — `foods/fresh-cheese.webp`
+- [x] Queso curado — `foods/cured-cheese.webp`
+- [x] Leche de vaca — `foods/cow-milk.webp`
+- [x] Mantequilla — `foods/butter.webp`
 
-### Otros (6)
+### Otros (12)
 
-- [ ] Aceite de oliva — `foods/olive-oil.webp`
-- [ ] Tahini — `foods/tahini.webp`
-- [ ] Crema de almendra — `foods/almond-butter.webp`
-- [ ] Agua — `foods/water.webp`
-- [ ] Hierbas aromáticas — `foods/herbs.webp`
-- [ ] Canela — `foods/cinnamon.webp`
+- [x] Aceite de oliva — `foods/olive-oil.webp`
+- [x] Tahini — `foods/tahini.webp`
+- [x] Crema de almendra — `foods/almond-butter.webp`
+- [x] Agua — `foods/water.webp`
+- [x] Hierbas aromáticas — `foods/herbs.webp`
+- [x] Canela — `foods/cinnamon.webp`
+- [x] Almendra — `foods/almond.webp`
+- [x] Nuez — `foods/walnut.webp`
+- [x] Pipas de girasol — `foods/sunflower-seeds.webp`
+- [x] Semillas de chía — `foods/chia-seeds.webp`
+- [x] Semillas de lino — `foods/flax-seeds.webp`
+- [x] Miel — `foods/honey.webp`
 
 ## 2. Tipos de comida (4)
 
-Hoy son emoji en la tarjeta de comida, en Inicio y en el planificador.
+Salen en la tarjeta de comida, en Inicio y en el planificador, a unos 23 píxeles: de
+ahí que cada una sea un solo objeto de un color distinto.
 
-- [ ] Desayuno — `meals/breakfast.webp` (hoy 🌅)
-- [ ] Comida — `meals/lunch.webp` (hoy 🍽️)
-- [ ] Merienda — `meals/snack.webp` (hoy 🍏)
-- [ ] Cena — `meals/dinner.webp` (hoy 🌙)
+- [x] Desayuno — `meals/breakfast.webp`
+- [x] Comida — `meals/lunch.webp`
+- [x] Merienda — `meals/snack.webp`
+- [x] Cena — `meals/dinner.webp`
 
-## 3. Categorías de receta (3 nuevas)
+## 3. Categorías de receta (7)
 
-Son siete, pero cuatro son las mismas de arriba. Solo faltan estas tres,
-y sirven de portada cuando una receta no tiene foto (hoy, un 🥣 para todas).
+La portada de cada receta, una por categoría del desplegable. Son archivos propios,
+apaisados, aunque cuatro se llamen igual que los de arriba: la app recorta la cabecera
+a una banda ancha y una imagen cuadrada no serviría. Una receta sin portada propia usa
+la de «Otras».
 
-- [ ] Puré — `recipes/puree.webp`
-- [ ] Para coger con la mano — `recipes/finger-food.webp`
-- [ ] Otra — `recipes/other.webp`
+- [x] Desayuno — `recipes/breakfast.webp`
+- [x] Comida — `recipes/lunch.webp`
+- [x] Cena — `recipes/dinner.webp`
+- [x] Merienda — `recipes/snack.webp`
+- [x] Puré — `recipes/puree.webp`
+- [x] Para coger con la mano — `recipes/finger-food.webp`
+- [x] Otra — `recipes/other.webp`
 
 ## 4. Categorías de alimento (9)
 
-El respaldo para un alimento sin imagen propia: los que añadáis vosotros
-no tendrán foto hasta que se la pongáis.
+El respaldo para un alimento sin imagen propia. Hoy no se ven en ningún sitio, porque
+los 79 del catálogo tienen la suya: aparecerán en los alimentos que añadáis vosotros.
 
-- [ ] Frutas — `cats/fruits.webp`
-- [ ] Verduras — `cats/vegetables.webp`
-- [ ] Cereales — `cats/grains.webp`
-- [ ] Carne — `cats/meat.webp`
-- [ ] Pescado — `cats/fish.webp`
-- [ ] Huevos — `cats/eggs.webp`
-- [ ] Legumbres — `cats/legumes.webp`
-- [ ] Lácteos — `cats/dairy.webp`
-- [ ] Otros — `cats/other.webp`
+- [x] Frutas — `cats/fruits.webp`
+- [x] Verduras — `cats/vegetables.webp`
+- [x] Cereales — `cats/grains.webp`
+- [x] Carne — `cats/meat.webp`
+- [x] Pescado — `cats/fish.webp`
+- [x] Huevos — `cats/eggs.webp`
+- [x] Legumbres — `cats/legumes.webp`
+- [x] Lácteos — `cats/dairy.webp`
+- [x] Otros — `cats/other.webp`
 
 ---
 
-**Total: 72 + 4 + 3 + 9 = 88 imágenes.**
+**Total: 79 + 4 + 7 + 9 = 99 imágenes. Ninguna pendiente.**
