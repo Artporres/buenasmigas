@@ -4,10 +4,10 @@ import { ChevronRight, Plus, Search, SlidersHorizontal } from 'lucide-react'
 import { useFoods } from '@/data/hooks'
 import { foodName, useI18n } from '@/i18n'
 import type { FoodCategory, FoodStatus } from '@/lib/types'
-import { CATEGORY_EMOJI, FOOD_CATEGORIES, FOOD_STATUSES, NUTRITION_TAGS } from '@/lib/constants'
+import { FOOD_CATEGORIES, FOOD_STATUSES, NUTRITION_TAGS } from '@/lib/constants'
 import { Badge, Button, Card, Chip, Input, Spinner, cn } from '@/components/ui'
 import { Page } from '@/components/Layout'
-import { FoodAvatar, StatusDot } from '@/components/FoodPicker'
+import { FoodAvatar, StatusDot, CategoryMark } from '@/components/FoodPicker'
 import { FoodSheet } from '@/components/FoodSheet'
 
 export function Foods() {
@@ -87,7 +87,10 @@ export function Foods() {
           <Chip active={cat === 'all'} onClick={() => setCat('all')}>{t('common.all')}</Chip>
           {FOOD_CATEGORIES.map((c) => (
             <Chip key={c} active={cat === c} onClick={() => setCat(c)}>
-              {CATEGORY_EMOJI[c]} {t('category.' + c)}
+              <span className="inline-flex items-center gap-1.5">
+                <CategoryMark cat={c} size={18} />
+                {t('category.' + c)}
+              </span>
             </Chip>
           ))}
         </div>

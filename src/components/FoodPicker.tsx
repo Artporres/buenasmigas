@@ -21,6 +21,19 @@ export function StatusBadge({ status }: { status: FoodStatus }) {
   )
 }
 
+/** The group's own picture in a chip, or its emoji while there is none. */
+export function CategoryMark({ cat, size = 18 }: { cat: string; size?: number }) {
+  const src = pictureFor('category', cat)
+  if (!src) return <span>{CATEGORY_EMOJI[cat as keyof typeof CATEGORY_EMOJI]}</span>
+  return (
+    <img
+      src={src} alt="" width={size} height={size} loading="lazy"
+      className="shrink-0 rounded-full object-cover"
+      style={{ width: size, height: size }}
+    />
+  )
+}
+
 export function FoodAvatar({
   food, size = 36,
 }: {
@@ -104,7 +117,10 @@ export function FoodPickerSheet({
         <Chip active={cat === 'all'} onClick={() => setCat('all')}>{t('common.all')}</Chip>
         {FOOD_CATEGORIES.map((c) => (
           <Chip key={c} active={cat === c} onClick={() => setCat(c)}>
-            {CATEGORY_EMOJI[c]} {t('category.' + c)}
+            <span className="inline-flex items-center gap-1.5">
+              <CategoryMark cat={c} size={16} />
+              {t('category.' + c)}
+            </span>
           </Chip>
         ))}
       </div>
