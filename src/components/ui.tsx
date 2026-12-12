@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode,
   SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
-import { Check, Star, X } from 'lucide-react'
+import { Check, ChevronDown, Star, X } from 'lucide-react'
 import { MEAL_EMOJI } from '@/lib/constants'
 import { pictureFor } from '@/lib/images'
 import type { MealType } from '@/lib/types'
@@ -77,8 +77,18 @@ export function Textarea({ className, ...p }: TextareaHTMLAttributes<HTMLTextAre
   return <textarea {...p} rows={p.rows ?? 3} className={cn(inputBase, 'resize-y', className)} />
 }
 
+/** A select looks like plain text without an arrow, so it carries its own. */
 export function Select({ className, ...p }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...p} className={cn(inputBase, 'appearance-none pr-8', className)} />
+  return (
+    <span className="relative block">
+      <select {...p} className={cn(inputBase, 'appearance-none pr-9', className)} />
+      <ChevronDown
+        size={16}
+        aria-hidden
+        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant"
+      />
+    </span>
+  )
 }
 
 export function Chip({

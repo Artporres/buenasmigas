@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { Copy, MoveRight, RotateCcw, Trash2 } from 'lucide-react'
 import { useDeleteMeal, useMoveOrCopyMeal, useRecipes, useReopenMeal, useSaveMeal, useSaveRecipe } from '@/data/hooks'
 import type { Meal, MealType } from '@/lib/types'
-import { MEAL_EMOJI, MEAL_TYPES, RECIPE_CATEGORIES } from '@/lib/constants'
+import { MEAL_TYPES, RECIPE_CATEGORIES } from '@/lib/constants'
 import { useI18n } from '@/i18n'
-import { Button, Checkbox, Chip, Field, Input, Select, Sheet, Textarea } from './ui'
+import { Button, Checkbox, Chip, Field, Input, MealIcon, RecipeCover, Select, Sheet, Textarea } from './ui'
 import { FoodSelector } from './FoodPicker'
 import type { PickedFood } from './FoodPicker'
 import { PhotoInput } from './PhotoInput'
@@ -85,6 +85,8 @@ export function MealSheet({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, meal?.id, defaultDate, defaultType, defaultRecipeId])
 
+  const chosen = recipeId ? recipes.find((r) => r.id === recipeId) ?? null : null
+
   function applyRecipe(id: string) {
     setRecipeId(id || null)
     const r = recipes.find((x) => x.id === id)
@@ -146,32 +148,32 @@ export function MealSheet({
       }
     >
       <div className="space-y-4">
-        <Field label={t('meal.name')}>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('meal.namePlaceholder')} />
+        {/* The first question, because answering it fills in the two below. */}
+        <Field label={t('meal.fromRecipe')} hint={chosen ? undefined : t('meal.fromRecipeHint')}>
+          <Select value={recipeId ?? ''} onChange={(e) => applyRecipe(e.target.value)}>
+            <option value="">{t('meal.noRecipe')}</option>
+            {recipes.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+          </Select>
         </Field>
 
-        <div className="grid grid-cols-2 gap-3">
-          <Field label={t('common.date')}>
-            <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-          </Field>
-          <Field label={t('meal.fromRecipe')}>
-            <Select value={recipeId ?? ''} onChange={(e) => applyRecipe(e.target.value)}>
-              <option value="">{t('meal.noRecipe')}</option>
-              {recipes.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-            </Select>
-          </Field>
-        </div>
-
-        <div>
-          <span className="mb-1 block text-sm font-semibold text-on-surface-variant">{t('meal.type')}</span>
-          <div className="flex flex-wrap gap-2">
-            {MEAL_TYPES.map((m) => (
-              <Chip key={m} active={type === m} onClick={() => setType(m)}>
-                {MEAL_EMOJI[m]} {t('meal.' + m)}
-              </Chip>
-            ))}
+        {chosen && (
+          <div className="flex items-center gap-3 rounded-2xl bg-surface p-2.5 ring-1 ring-outline-variant">
+            <div className="h-12 w-16 shrink-0 overflow-hidden rounded-xl">
+              <RecipeCover category={chosen.category} className="h-full" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-on-surface">{chosen.name}</p>
+              <p className="text-xs text-on-surface-variant">{t('meal.fromRecipeOn')}</p>
+            </div>
+            <Button size="sm" variant="ghost" onClick={() => setRecipeId(null)}>
+              {t('meal.clearRecipe')}
+            </Button>
           </div>
-        </div>
+        )}
+
+        <Field label={t('meal.name')} hint={chosen ? t('meal.nameFromRecipe') : undefined}>
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('meal.namePlaceholder')} />
+        </Field>
 
         <FoodSelector value={foods} onChange={setFoods} />
 
@@ -183,7 +185,7 @@ export function MealSheet({
             hint={foods.length ? t('recipe.saveAsRecipeHint') : t('recipe.saveAsRecipeNeedsFoods')}
           />
           {asRecipe && foods.length > 0 && (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-3">
               <Field label={t('recipe.name')}>
                 <Input
                   value={recipeName}
@@ -202,12 +204,32 @@ export function MealSheet({
           )}
         </div>}
 
+        {/* Day and sitting travel together: they are the one question of when. */}
+        <div className="space-y-3 rounded-2xl bg-surface p-3 ring-1 ring-outline-variant">
+          <Field label={t('common.date')}>
+            <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          </Field>
+          <div>
+            <span className="mb-1.5 block text-sm font-medium text-on-surface-variant">{t('meal.type')}</span>
+            <div className="flex flex-wrap gap-2">
+              {MEAL_TYPES.map((m) => (
+                <Chip key={m} active={type === m} onClick={() => setType(m)}>
+                  <span className="inline-flex items-center gap-1.5">
+                    <MealIcon type={m} size={14} />
+                    {t('meal.' + m)}
+                  </span>
+                </Chip>
+              ))}
+            </div>
+          </div>
+        </div>
+
         <Field label={t('meal.prepNotes')}>
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
         </Field>
 
         <div>
-          <span className="mb-1 block text-sm font-semibold text-on-surface-variant">{t('common.photo')}</span>
+          <span className="mb-1 block text-sm font-medium text-on-surface-variant">{t('common.photo')}</span>
           <PhotoInput value={photo} onChange={setPhoto} folder="meals" />
         </div>
 
