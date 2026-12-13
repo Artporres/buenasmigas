@@ -75,7 +75,7 @@ export function RecipeSheet({
           <Input value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 items-end gap-3">
           <Field label={t('recipe.category')}>
             <Select value={category} onChange={(e) => setCategory(e.target.value)}>
               {RECIPE_CATEGORIES.map((c) => (

@@ -274,7 +274,7 @@ export const en = {
   'recipe.description': 'Description',
   'recipe.ingredients': 'Ingredients',
   'recipe.instructions': 'Preparation',
-  'recipe.prepTime': 'Preparation time',
+  'recipe.prepTime': 'Prep time',
   'recipe.minutes': 'min',
   'recipe.category': 'Category',
   'recipe.notes': 'Notes',

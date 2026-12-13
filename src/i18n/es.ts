@@ -276,7 +276,7 @@ export const es: Dict = {
   'recipe.description': 'Descripción',
   'recipe.ingredients': 'Ingredientes',
   'recipe.instructions': 'Preparación',
-  'recipe.prepTime': 'Tiempo de preparación',
+  'recipe.prepTime': 'Tiempo',
   'recipe.minutes': 'min',
   'recipe.category': 'Categoría',
   'recipe.notes': 'Notas',
