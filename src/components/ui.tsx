@@ -1,7 +1,9 @@
-import { useEffect } from 'react'
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode,
+import { Children, createContext, isValidElement, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import type { ButtonHTMLAttributes, ChangeEvent, InputHTMLAttributes, ReactNode,
   SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 import { Check, ChevronDown, Star, X } from 'lucide-react'
+import { useI18n } from '@/i18n'
 import { MEAL_EMOJI } from '@/lib/constants'
 import { pictureFor } from '@/lib/images'
 import type { MealType } from '@/lib/types'
@@ -55,11 +57,13 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
   )
 }
 
+const FieldLabel = createContext<string | undefined>(undefined)
+
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="block">
       <span className="mb-1 block text-sm font-medium text-on-surface-variant">{label}</span>
-      {children}
+      <FieldLabel.Provider value={label}>{children}</FieldLabel.Provider>
       {hint && <span className="mt-1 block text-xs text-on-surface-variant">{hint}</span>}
     </label>
   )
@@ -77,16 +81,159 @@ export function Textarea({ className, ...p }: TextareaHTMLAttributes<HTMLTextAre
   return <textarea {...p} rows={p.rows ?? 3} className={cn(inputBase, 'resize-y', className)} />
 }
 
-/** A select looks like plain text without an arrow, so it carries its own. */
-export function Select({ className, ...p }: SelectHTMLAttributes<HTMLSelectElement>) {
+type Option = { value: string; label: string; disabled?: boolean }
+
+/** The <option> children a caller wrote, read as plain data. */
+function readOptions(children: ReactNode): Option[] {
+  const out: Option[] = []
+  Children.forEach(children, (child) => {
+    if (!isValidElement(child)) return
+    const p = child.props as { value?: string | number; children?: ReactNode; disabled?: boolean }
+    out.push({
+      value: String(p.value ?? ''),
+      label: typeof p.children === 'string' ? p.children : String(p.children ?? ''),
+      disabled: p.disabled,
+    })
+  })
+  return out
+}
+
+/** Accents are a spelling detail when you are searching, not a difference. */
+function plain(s: string) {
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+}
+
+/**
+ * The list of choices, in our own clothes. It goes through a portal so it is
+ * never trapped inside the sheet that opened it, and it swallows Escape so
+ * closing the list does not also close that sheet.
+ */
+function OptionSheet({
+  title, options, value, onPick, onClose,
+}: {
+  title: string
+  options: Option[]
+  value: string
+  onPick: (v: string) => void
+  onClose: () => void
+}) {
+  const { t } = useI18n()
+  const [query, setQuery] = useState('')
+  const chosen = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      onClose()
+    }
+    window.addEventListener('keydown', onKey, true)
+    chosen.current?.scrollIntoView({ block: 'center' })
+    return () => {
+      document.body.style.overflow = prev
+      window.removeEventListener('keydown', onKey, true)
+    }
+  }, [onClose])
+
+  const searchable = options.length > 12
+  const shown = query ? options.filter((o) => plain(o.label).includes(plain(query))) : options
+
+  return createPortal(
+    <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
+      <div className="animate-fade absolute inset-0 bg-on-surface/35" onClick={onClose} />
+      <div className="animate-sheet relative flex max-h-[80vh] w-full flex-col rounded-t-2xl bg-background shadow-float sm:max-w-sm sm:rounded-2xl">
+        <div className="flex items-center justify-between gap-3 border-b border-outline-variant px-4 py-3">
+          <h3 className="font-display text-title-sm text-on-surface">{title}</h3>
+          <button
+            onClick={onClose}
+            aria-label={t('common.close')}
+            className="flex h-11 w-11 items-center justify-center rounded-full text-on-surface-variant transition-colors duration-150 ease-state hover:bg-surface-variant"
+          >
+            <X size={20} />
+          </button>
+        </div>
+        {searchable && (
+          <div className="border-b border-outline-variant px-4 py-2.5">
+            <Input
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('common.search')}
+            />
+          </div>
+        )}
+        <div role="listbox" aria-label={title} className="safe-bottom flex-1 overflow-y-auto p-2">
+          {shown.map((o) => {
+            const on = o.value === value
+            return (
+              <button
+                key={o.value}
+                ref={on ? chosen : undefined}
+                role="option"
+                aria-selected={on}
+                disabled={o.disabled}
+                onClick={() => onPick(o.value)}
+                className={cn(
+                  'flex w-full items-center justify-between gap-3 rounded-xl px-3 py-3 text-left text-[15px]',
+                  'transition-colors duration-150 ease-state disabled:opacity-50',
+                  on ? 'bg-primary-container font-medium text-on-primary-container' : 'text-on-surface hover:bg-surface-variant',
+                )}
+              >
+                <span className="min-w-0 flex-1">{o.label}</span>
+                {on && <Check size={17} className="shrink-0 text-primary" />}
+              </button>
+            )
+          })}
+          {shown.length === 0 && (
+            <p className="px-3 py-8 text-center text-sm text-on-surface-variant">{t('common.noMatches')}</p>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
+}
+
+/**
+ * Looks like a field, opens like one of our sheets. The native control hands
+ * iOS its grey wheel, which is the one place the app stops looking like itself.
+ * The props are the old ones, so every caller stayed as it was.
+ */
+export function Select({ className, value, onChange, children, disabled }: SelectHTMLAttributes<HTMLSelectElement>) {
+  const { t } = useI18n()
+  const fieldLabel = useContext(FieldLabel)
+  const [open, setOpen] = useState(false)
+  const options = useMemo(() => readOptions(children), [children])
+  const current = String(value ?? '')
+  const shownLabel = options.find((o) => o.value === current)?.label ?? ''
+
   return (
     <span className="relative block">
-      <select {...p} className={cn(inputBase, 'appearance-none pr-9', className)} />
-      <ChevronDown
-        size={16}
-        aria-hidden
-        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant"
-      />
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => setOpen(true)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={cn(inputBase, 'flex items-center justify-between gap-2 text-left disabled:opacity-50', className)}
+      >
+        <span className="min-w-0 flex-1 truncate">{shownLabel}</span>
+        <ChevronDown size={16} aria-hidden className="shrink-0 text-on-surface-variant" />
+      </button>
+      {open && (
+        <OptionSheet
+          title={fieldLabel ?? t('common.choose')}
+          options={options}
+          value={current}
+          onClose={() => setOpen(false)}
+          onPick={(v) => {
+            setOpen(false)
+            onChange?.({ target: { value: v } } as ChangeEvent<HTMLSelectElement>)
+          }}
+        />
+      )}
     </span>
   )
 }

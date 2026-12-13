@@ -10,6 +10,8 @@ export const es: Dict = {
   'common.edit': 'Editar',
   'common.add': 'Añadir',
   'common.close': 'Cerrar',
+  'common.choose': 'Elige una opción',
+  'common.noMatches': 'Nada con ese nombre',
   'common.search': 'Buscar',
   'common.all': 'Todo',
   'common.none': 'Ninguno',

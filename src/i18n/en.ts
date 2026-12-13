@@ -8,6 +8,8 @@ export const en = {
   'common.edit': 'Edit',
   'common.add': 'Add',
   'common.close': 'Close',
+  'common.choose': 'Choose one',
+  'common.noMatches': 'Nothing by that name',
   'common.search': 'Search',
   'common.all': 'All',
   'common.none': 'None',
