@@ -276,6 +276,7 @@ export const es: Dict = {
   'recipe.minutes': 'min',
   'recipe.category': 'Categoría',
   'recipe.notes': 'Notas',
+  'recipe.coverHint': 'Esta portada se usa mientras la receta no tenga foto.',
   'recipe.createdOn': 'Creada el {date}',
   'recipe.timesCooked': 'Hecha {n} veces',
   'recipe.timesCooked_one': 'Hecha 1 vez',

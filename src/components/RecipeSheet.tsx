@@ -3,7 +3,7 @@ import { useSaveRecipe } from '@/data/hooks'
 import type { Recipe } from '@/lib/types'
 import { RECIPE_CATEGORIES } from '@/lib/constants'
 import { useI18n } from '@/i18n'
-import { Button, Field, Input, Select, Sheet, Textarea } from './ui'
+import { Button, Field, Input, RecipeCover, Select, Sheet, Textarea } from './ui'
 import { FoodSelector } from './FoodPicker'
 import type { PickedFood } from './FoodPicker'
 import { PhotoInput } from './PhotoInput'
@@ -19,22 +19,18 @@ export function RecipeSheet({
   const { t } = useI18n()
   const save = useSaveRecipe()
   const [name, setName] = useState('')
-  const [description, setDescription] = useState('')
   const [instructions, setInstructions] = useState('')
   const [prep, setPrep] = useState('')
   const [category, setCategory] = useState('other')
-  const [notes, setNotes] = useState('')
   const [photo, setPhoto] = useState<string | null>(null)
   const [ingredients, setIngredients] = useState<PickedFood[]>([])
 
   useEffect(() => {
     if (!open) return
     setName(recipe?.name ?? '')
-    setDescription(recipe?.description ?? '')
     setInstructions(recipe?.instructions ?? '')
     setPrep(recipe?.prep_minutes ? String(recipe.prep_minutes) : '')
     setCategory(recipe?.category ?? 'other')
-    setNotes(recipe?.notes ?? '')
     setPhoto(recipe?.photo_url ?? null)
     setIngredients(
       (recipe?.recipe_ingredients ?? [])
@@ -57,11 +53,11 @@ export function RecipeSheet({
             const id = await save.mutateAsync({
               id: recipe?.id,
               name: name.trim(),
-              description: description.trim() || null,
+              description: recipe?.description ?? null,
               instructions: instructions.trim() || null,
               prep_minutes: prep ? Number(prep) : null,
               category,
-              notes: notes.trim() || null,
+              notes: recipe?.notes ?? null,
               photo_url: photo,
               ingredients,
             })
@@ -76,15 +72,6 @@ export function RecipeSheet({
       <div className="space-y-4">
         <Field label={t('recipe.name')}>
           <Input value={name} onChange={(e) => setName(e.target.value)} />
-        </Field>
-
-        <div>
-          <span className="mb-1 block text-sm font-semibold text-on-surface-variant">{t('common.photo')}</span>
-          <PhotoInput value={photo} onChange={setPhoto} folder="recipes" />
-        </div>
-
-        <Field label={t('recipe.description')}>
-          <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} />
         </Field>
 
         <div className="grid grid-cols-2 gap-3">
@@ -105,15 +92,26 @@ export function RecipeSheet({
           </Field>
         </div>
 
+        {/* What the category buys you, until somebody photographs the dish. */}
+        {!photo && (
+          <div className="flex items-center gap-3 rounded-2xl bg-surface p-2.5 ring-1 ring-outline-variant">
+            <div className="h-12 w-20 shrink-0 overflow-hidden rounded-xl">
+              <RecipeCover category={category} className="h-full" />
+            </div>
+            <p className="text-xs text-on-surface-variant">{t('recipe.coverHint')}</p>
+          </div>
+        )}
+
         <FoodSelector value={ingredients} onChange={setIngredients} label={t('recipe.ingredients')} />
 
         <Field label={t('recipe.instructions')}>
-          <Textarea value={instructions} onChange={(e) => setInstructions(e.target.value)} rows={5} />
+          <Textarea value={instructions} onChange={(e) => setInstructions(e.target.value)} rows={4} />
         </Field>
 
-        <Field label={t('recipe.notes')}>
-          <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
-        </Field>
+        <div>
+          <span className="mb-1 block text-sm font-medium text-on-surface-variant">{t('common.photo')}</span>
+          <PhotoInput value={photo} onChange={setPhoto} folder="recipes" />
+        </div>
       </div>
     </Sheet>
   )

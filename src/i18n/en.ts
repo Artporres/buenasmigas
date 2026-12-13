@@ -274,6 +274,7 @@ export const en = {
   'recipe.minutes': 'min',
   'recipe.category': 'Category',
   'recipe.notes': 'Notes',
+  'recipe.coverHint': 'This cover stands in until the recipe has a photograph.',
   'recipe.createdOn': 'Created {date}',
   'recipe.timesCooked': 'Cooked {n} times',
   'recipe.timesCooked_one': 'Cooked once',
