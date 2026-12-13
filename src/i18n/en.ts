@@ -64,6 +64,8 @@ export const en = {
 
   'home.hello': 'Hello, {name}',
   'home.todaysMeals': "Today's meals",
+  'home.mealsOf': 'Meals · {day}',
+  'home.backToToday': 'Back to today',
   'home.noMealsToday': 'No meals planned for today.',
   'home.planToday': 'Plan today',
   'home.overview': 'Feeding overview',

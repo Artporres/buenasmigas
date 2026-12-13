@@ -66,6 +66,8 @@ export const es: Dict = {
 
   'home.hello': 'Hola, {name}',
   'home.todaysMeals': 'Comidas de hoy',
+  'home.mealsOf': 'Comidas · {day}',
+  'home.backToToday': 'Volver a hoy',
   'home.noMealsToday': 'No hay comidas planificadas para hoy.',
   'home.planToday': 'Planificar hoy',
   'home.overview': 'Resumen de alimentación',

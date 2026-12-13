@@ -15,18 +15,34 @@ import { MealSheet } from '@/components/MealSheet'
 import { CompleteMealSheet } from '@/components/CompleteMealSheet'
 import { ShoppingSheet } from '@/components/ShoppingSheet'
 
-/** Monday-first week, each day marked when something was actually eaten. */
-function WeekStrip({ days, today }: { days: { iso: string; label: string; day: number; done: boolean }[]; today: string }) {
+/** Monday-first week: a day is picked here and the meals below follow it. */
+function WeekStrip({
+  days, today, selected, onSelect,
+}: {
+  days: { iso: string; label: string; day: number; done: boolean }[]
+  today: string
+  selected: string
+  onSelect: (iso: string) => void
+}) {
   return (
     <div className="grid grid-cols-7 gap-1">
       {days.map((d) => {
+        const isSelected = d.iso === selected
         const isToday = d.iso === today
         return (
-          <div
+          <button
             key={d.iso}
+            type="button"
+            onClick={() => onSelect(d.iso)}
+            aria-pressed={isSelected}
             className={cn(
               'flex flex-col items-center gap-1 rounded-md py-2',
-              isToday ? 'bg-primary text-on-primary' : 'bg-surface-variant text-on-surface-variant',
+              'transition-colors duration-150 ease-state',
+              isSelected
+                ? 'bg-primary text-on-primary'
+                : 'bg-surface-variant text-on-surface-variant hover:bg-primary-container',
+              // Today keeps a mark of its own, so it is never lost.
+              !isSelected && isToday && 'text-primary ring-1 ring-primary',
             )}
           >
             <span className="text-[11px] font-medium">{d.label}</span>
@@ -34,10 +50,10 @@ function WeekStrip({ days, today }: { days: { iso: string; label: string; day: n
             <span
               className={cn(
                 'h-1 w-1 rounded-full',
-                d.done ? (isToday ? 'bg-on-primary' : 'bg-primary') : 'bg-transparent',
+                d.done ? (isSelected ? 'bg-on-primary' : 'bg-primary') : 'bg-transparent',
               )}
             />
-          </div>
+          </button>
         )
       })}
     </div>
@@ -58,12 +74,13 @@ export function Home() {
   const horizon = toISODate(addDays(new Date(), 7))
   const { data: meals = [], isLoading } = useMeals(weekStartISO, horizon)
 
-  const [sheet, setSheet] = useState<null | { meal?: Meal; type?: MealType }>(null)
+  const [selected, setSelected] = useState(today)
+  const [sheet, setSheet] = useState<null | { meal?: Meal; type?: MealType; date?: string }>(null)
   const [completing, setCompleting] = useState<Meal | null>(null)
   const [shoppingOpen, setShoppingOpen] = useState(false)
 
-  const todays = useMemo(() => meals.filter((m) => m.date === today), [meals, today])
-  const loggedToday = todays.filter((m) => m.status === 'completed').length
+  const dayMeals = useMemo(() => meals.filter((m) => m.date === selected), [meals, selected])
+  const loggedThatDay = dayMeals.filter((m) => m.status === 'completed').length
 
   const upcoming = useMemo(
     () => meals.filter((m) => m.date > today && m.status === 'planned').slice(0, 3),
@@ -156,33 +173,41 @@ export function Home() {
               {t('nav.planner')}
             </button>
           </header>
-          <WeekStrip days={week} today={today} />
+          <WeekStrip days={week} today={today} selected={selected} onSelect={setSelected} />
+          {selected !== today && (
+            <button
+              onClick={() => setSelected(today)}
+              className="-mt-1 self-center rounded-full px-3 py-1 text-sm font-medium text-primary transition-colors duration-150 ease-state hover:bg-primary-container"
+            >
+              {t('home.backToToday')}
+            </button>
+          )}
         </Card>
       </section>
 
       <section>
         <SectionTitle
           action={
-            todays.length > 0 && (
+            dayMeals.length > 0 && (
               <span className="text-sm tabular-nums text-on-surface-variant">
-                {t('home.loggedCount', { done: loggedToday, total: todays.length })}
+                {t('home.loggedCount', { done: loggedThatDay, total: dayMeals.length })}
               </span>
             )
           }
         >
-          {t('home.todaysMeals')}
+          {t('home.mealsOf', { day: fmtDayLabel(selected, lang, t) })}
         </SectionTitle>
         {isLoading ? (
           <Spinner />
         ) : (
           <div className="space-y-2.5">
             {MEAL_TYPES.map((type) => {
-              const forType = todays.filter((m) => m.meal_type === type)
+              const forType = dayMeals.filter((m) => m.meal_type === type)
               if (forType.length === 0) {
                 return (
                   <button
                     key={type}
-                    onClick={() => setSheet({ type })}
+                    onClick={() => setSheet({ type, date: selected })}
                     className="flex w-full items-center gap-3 rounded-lg border border-dashed border-outline-variant bg-surface/50 px-4 py-3 text-left transition-colors duration-150 ease-state hover:bg-surface"
                   >
                     <MealIcon type={type} />
@@ -239,7 +264,7 @@ export function Home() {
         )}
       </section>
 
-      {upcoming.length > 0 && (
+      {selected === today && upcoming.length > 0 && (
         <section>
           <SectionTitle>{t('home.upcoming')}</SectionTitle>
           <div className="space-y-2.5">
@@ -275,7 +300,7 @@ export function Home() {
         open={!!sheet}
         onClose={() => setSheet(null)}
         meal={sheet?.meal}
-        defaultDate={sheet?.meal?.date ?? today}
+        defaultDate={sheet?.meal?.date ?? sheet?.date ?? today}
         defaultType={sheet?.type}
       />
       <CompleteMealSheet open={!!completing} onClose={() => setCompleting(null)} meal={completing} />
