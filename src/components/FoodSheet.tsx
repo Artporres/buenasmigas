@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useSaveFood } from '@/data/hooks'
 import type { Food, FoodCategory, FoodStatus } from '@/lib/types'
-import { FOOD_CATEGORIES, FOOD_STATUSES, NUTRITION_TAGS, CATEGORY_EMOJI } from '@/lib/constants'
+import { FOOD_CATEGORIES, FOOD_STATUSES, NUTRITION_TAGS } from '@/lib/constants'
 import { useI18n } from '@/i18n'
+import { pictureFor } from '@/lib/images'
 import { Button, Chip, Field, Input, Select, Sheet, Textarea } from './ui'
 import { PhotoInput } from './PhotoInput'
 
@@ -82,7 +83,7 @@ export function FoodSheet({
         <Field label={t('food.category')}>
           <Select value={category} onChange={(e) => setCategory(e.target.value as FoodCategory)}>
             {FOOD_CATEGORIES.map((c) => (
-              <option key={c} value={c}>{CATEGORY_EMOJI[c]} {t('category.' + c)}</option>
+              <option key={c} value={c} data-image={pictureFor('category', c)}>{t('category.' + c)}</option>
             ))}
           </Select>
         </Field>

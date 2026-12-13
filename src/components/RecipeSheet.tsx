@@ -3,6 +3,7 @@ import { useSaveRecipe } from '@/data/hooks'
 import type { Recipe } from '@/lib/types'
 import { RECIPE_CATEGORIES } from '@/lib/constants'
 import { useI18n } from '@/i18n'
+import { pictureFor } from '@/lib/images'
 import { Button, Field, Input, RecipeCover, Select, Sheet, Textarea } from './ui'
 import { FoodSelector } from './FoodPicker'
 import type { PickedFood } from './FoodPicker'
@@ -77,7 +78,9 @@ export function RecipeSheet({
         <div className="grid grid-cols-2 gap-3">
           <Field label={t('recipe.category')}>
             <Select value={category} onChange={(e) => setCategory(e.target.value)}>
-              {RECIPE_CATEGORIES.map((c) => <option key={c} value={c}>{t('rcat.' + c)}</option>)}
+              {RECIPE_CATEGORIES.map((c) => (
+                <option key={c} value={c} data-image={pictureFor('recipe', c)}>{t('rcat.' + c)}</option>
+              ))}
             </Select>
           </Field>
           <Field label={t('recipe.prepTime')}>

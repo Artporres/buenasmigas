@@ -4,6 +4,7 @@ import { useCompleteMeal, useSaveRecipe } from '@/data/hooks'
 import type { Meal } from '@/lib/types'
 import { PREPARATIONS, RECIPE_CATEGORIES, TEXTURES } from '@/lib/constants'
 import { useI18n } from '@/i18n'
+import { pictureFor } from '@/lib/images'
 import { Button, Checkbox, Field, Input, Select, Sheet, StarRating, Textarea } from './ui'
 import { useToast } from './Toast'
 import { FoodSelector } from './FoodPicker'
@@ -151,7 +152,7 @@ export function CompleteMealSheet({
               <Field label={t('recipe.category')}>
                 <Select value={recipeCategory} onChange={(e) => setRecipeCategory(e.target.value)}>
                   {RECIPE_CATEGORIES.map((c) => (
-                    <option key={c} value={c}>{t('rcat.' + c)}</option>
+                    <option key={c} value={c} data-image={pictureFor('recipe', c)}>{t('rcat.' + c)}</option>
                   ))}
                 </Select>
               </Field>

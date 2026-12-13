@@ -81,17 +81,30 @@ export function Textarea({ className, ...p }: TextareaHTMLAttributes<HTMLTextAre
   return <textarea {...p} rows={p.rows ?? 3} className={cn(inputBase, 'resize-y', className)} />
 }
 
-type Option = { value: string; label: string; disabled?: boolean }
+type Option = { value: string; label: string; image?: string; disabled?: boolean }
+
+/** An option's label may be written in pieces: "{emoji} {name}" is an array. */
+function labelOf(node: ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node)
+  if (Array.isArray(node)) return node.map(labelOf).join('')
+  return ''
+}
 
 /** The <option> children a caller wrote, read as plain data. */
 function readOptions(children: ReactNode): Option[] {
   const out: Option[] = []
   Children.forEach(children, (child) => {
     if (!isValidElement(child)) return
-    const p = child.props as { value?: string | number; children?: ReactNode; disabled?: boolean }
+    const p = child.props as {
+      value?: string | number
+      children?: ReactNode
+      disabled?: boolean
+      'data-image'?: string | null
+    }
     out.push({
       value: String(p.value ?? ''),
-      label: typeof p.children === 'string' ? p.children : String(p.children ?? ''),
+      label: labelOf(p.children).trim(),
+      image: p['data-image'] ?? undefined,
       disabled: p.disabled,
     })
   })
@@ -181,6 +194,16 @@ function OptionSheet({
                   on ? 'bg-primary-container font-medium text-on-primary-container' : 'text-on-surface hover:bg-surface-variant',
                 )}
               >
+                {o.image && (
+                  <img
+                    src={o.image}
+                    alt=""
+                    width={36}
+                    height={36}
+                    loading="lazy"
+                    className="h-9 w-9 shrink-0 rounded-xl object-cover"
+                  />
+                )}
                 <span className="min-w-0 flex-1">{o.label}</span>
                 {on && <Check size={17} className="shrink-0 text-primary" />}
               </button>
@@ -207,7 +230,7 @@ export function Select({ className, value, onChange, children, disabled }: Selec
   const [open, setOpen] = useState(false)
   const options = useMemo(() => readOptions(children), [children])
   const current = String(value ?? '')
-  const shownLabel = options.find((o) => o.value === current)?.label ?? ''
+  const shown = options.find((o) => o.value === current)
 
   return (
     <span className="relative block">
@@ -219,7 +242,17 @@ export function Select({ className, value, onChange, children, disabled }: Selec
         aria-expanded={open}
         className={cn(inputBase, 'flex items-center justify-between gap-2 text-left disabled:opacity-50', className)}
       >
-        <span className="min-w-0 flex-1 truncate">{shownLabel}</span>
+        {shown?.image && (
+          <img
+            src={shown.image}
+            alt=""
+            width={24}
+            height={24}
+            loading="lazy"
+            className="h-6 w-6 shrink-0 rounded-md object-cover"
+          />
+        )}
+        <span className="min-w-0 flex-1 truncate">{shown?.label ?? ''}</span>
         <ChevronDown size={16} aria-hidden className="shrink-0 text-on-surface-variant" />
       </button>
       {open && (

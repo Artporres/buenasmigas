@@ -4,6 +4,7 @@ import { useDeleteMeal, useMoveOrCopyMeal, useRecipes, useReopenMeal, useSaveMea
 import type { Meal, MealType } from '@/lib/types'
 import { MEAL_TYPES, RECIPE_CATEGORIES } from '@/lib/constants'
 import { useI18n } from '@/i18n'
+import { pictureFor } from '@/lib/images'
 import { Button, Checkbox, Chip, Field, Input, MealIcon, RecipeCover, Select, Sheet, Textarea } from './ui'
 import { FoodSelector } from './FoodPicker'
 import type { PickedFood } from './FoodPicker'
@@ -152,7 +153,11 @@ export function MealSheet({
         <Field label={t('meal.fromRecipe')} hint={chosen ? undefined : t('meal.fromRecipeHint')}>
           <Select value={recipeId ?? ''} onChange={(e) => applyRecipe(e.target.value)}>
             <option value="">{t('meal.noRecipe')}</option>
-            {recipes.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+            {recipes.map((r) => (
+              <option key={r.id} value={r.id} data-image={r.photo_url ?? pictureFor('recipe', r.category)}>
+                {r.name}
+              </option>
+            ))}
           </Select>
         </Field>
 
@@ -196,7 +201,7 @@ export function MealSheet({
               <Field label={t('recipe.category')}>
                 <Select value={recipeCategory} onChange={(e) => setRecipeCategory(e.target.value)}>
                   {RECIPE_CATEGORIES.map((c) => (
-                    <option key={c} value={c}>{t('rcat.' + c)}</option>
+                    <option key={c} value={c} data-image={pictureFor('recipe', c)}>{t('rcat.' + c)}</option>
                   ))}
                 </Select>
               </Field>
@@ -265,7 +270,9 @@ export function MealSheet({
                 <div className="grid grid-cols-2 gap-2">
                   <Input type="date" value={transferDate} onChange={(e) => setTransferDate(e.target.value)} />
                   <Select value={transferType} onChange={(e) => setTransferType(e.target.value as MealType)}>
-                    {MEAL_TYPES.map((m) => <option key={m} value={m}>{t('meal.' + m)}</option>)}
+                    {MEAL_TYPES.map((m) => (
+                      <option key={m} value={m} data-image={pictureFor('meal', m)}>{t('meal.' + m)}</option>
+                    ))}
                   </Select>
                 </div>
                 <Button

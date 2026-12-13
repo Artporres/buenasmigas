@@ -3,6 +3,7 @@ import { subMonths } from 'date-fns'
 import { SlidersHorizontal } from 'lucide-react'
 import { useFoods, useMeals } from '@/data/hooks'
 import { foodName, useI18n } from '@/i18n'
+import { pictureFor } from '@/lib/images'
 import { fmtDayLabel, toISODate } from '@/lib/format'
 import { FOOD_CATEGORIES, MEAL_TYPES } from '@/lib/constants'
 import type { FoodCategory, MealType } from '@/lib/types'
@@ -113,13 +114,23 @@ export function History() {
             <Field label={t('history.category')}>
               <Select value={category} onChange={(e) => setCategory(e.target.value as FoodCategory | 'all')}>
                 <option value="all">{t('common.all')}</option>
-                {FOOD_CATEGORIES.map((c) => <option key={c} value={c}>{t('category.' + c)}</option>)}
+                {FOOD_CATEGORIES.map((c) => (
+                  <option key={c} value={c} data-image={pictureFor('category', c)}>{t('category.' + c)}</option>
+                ))}
               </Select>
             </Field>
             <Field label={t('history.food')}>
               <Select value={foodId} onChange={(e) => setFoodId(e.target.value)}>
                 <option value="">{t('common.all')}</option>
-                {foods.map((f) => <option key={f.id} value={f.id}>{foodName(f, lang)}</option>)}
+                {foods.map((f) => (
+                  <option
+                    key={f.id}
+                    value={f.id}
+                    data-image={f.image_url ?? pictureFor('food', f.name_en) ?? pictureFor('category', f.category)}
+                  >
+                    {foodName(f, lang)}
+                  </option>
+                ))}
               </Select>
             </Field>
           </div>
