@@ -234,7 +234,7 @@ function Steps({ of, at }: { of: number; at: number }) {
 /* ----------------------------------------------------------------- create */
 
 function CreateFamily({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const create = useCreateFamily()
   const [family, setFamily] = useState('')
   const [baby, setBaby] = useState('')
@@ -251,6 +251,7 @@ function CreateFamily({ onBack, onDone }: { onBack: () => void; onDone: () => vo
         familyName: family.trim(),
         babyName: baby.trim(),
         birthDate: birth || null,
+        lang,
       })
       onDone()
     } catch (err) {

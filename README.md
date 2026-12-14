@@ -27,10 +27,14 @@ every change shows up on the other device through Supabase realtime.
    `ensure_profile` bootstrap function and the `media` storage bucket for photos.
    (The same thing split in two, if you prefer: `supabase/01_schema.sql` then
    `supabase/02_seed_and_rpc.sql`. Re-running any of them is safe.)
-   Then run `supabase/03_add_foods.sql` and `supabase/04_sharing.sql`, in that
-   order. The last one is what turns a one-family install into one where each
-   sign-up creates or joins a family of its own, and it makes the photo bucket
-   private; without it the app will sit on the welcome screen with nothing to do.
+   Then run `supabase/03_add_foods.sql`, `supabase/04_sharing.sql` and
+   `supabase/05_recipes.sql`, in that order. `04` is what turns a one-family
+   install into one where each sign-up creates or joins a family of its own,
+   and it makes the photo bucket private; without it the app will sit on the
+   welcome screen with nothing to do. `05` gives every family six starter
+   recipes, in the language of whoever created it, so the recipes page is not
+   empty on the first visit; it also hands them to families that already
+   exist, and skips any recipe whose name is already taken.
 3. In **Authentication → Providers → Email**, make sure email sign-up is enabled.
 4. In **Authentication → URL Configuration**, set **Site URL** to the address the
    app is actually served from. That is where the confirmation link in the sign-up

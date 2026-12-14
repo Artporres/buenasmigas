@@ -60,7 +60,16 @@ export function useMyInvitations(enabled = true) {
 
 export function useCreateFamily() {
   return useMutation({
-    mutationFn: async (v: { familyName: string; babyName: string; birthDate: string | null }) => {
+    mutationFn: async (
+      v: { familyName: string; babyName: string; birthDate: string | null; lang: string },
+    ) => {
+      // The six starter recipes are written in one language and keep it, so
+      // the database needs to know which one before it makes the family.
+      // ensure_profile only sets the locale the first time somebody signs in.
+      const { data: who } = await supabase.auth.getUser()
+      if (who?.user) {
+        await supabase.from('profiles').update({ locale: v.lang }).eq('id', who.user.id)
+      }
       const { data, error } = await supabase.rpc('create_family', {
         p_family_name: v.familyName,
         p_baby_name: v.babyName,
