@@ -90,7 +90,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { needsConfirm: !data.session }
       },
       async signOut() {
-        await supabase.auth.signOut()
+        // Deleting an account signs out right afterwards, and by then the
+        // server has nothing left to revoke. Whatever it answers, this device
+        // ends up signed out.
+        try {
+          await supabase.auth.signOut()
+        } catch {
+          await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined)
+        }
         clearPhotos()
         setProfile(null)
         setProfileError(null)
