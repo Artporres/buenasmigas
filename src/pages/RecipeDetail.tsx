@@ -11,6 +11,7 @@ import { fmtDate, toISODate } from '@/lib/format'
 import { Button, Card, RecipeCover, SectionTitle, Spinner, StarRating } from '@/components/ui'
 import { Page } from '@/components/Layout'
 import { FoodAvatar, StatusDot } from '@/components/FoodPicker'
+import { Photo } from '@/components/Photo'
 import { RecipeSheet } from '@/components/RecipeSheet'
 import { MealSheet } from '@/components/MealSheet'
 import { useToast } from '@/components/Toast'
@@ -51,7 +52,7 @@ export function RecipeDetail() {
     >
       <Card className="overflow-hidden">
         {recipe.photo_url ? (
-          <img src={recipe.photo_url} alt="" className="h-48 w-full object-cover" />
+          <Photo path={recipe.photo_url} className="h-48 w-full object-cover" />
         ) : (
           <RecipeCover category={recipe.category} className="h-32" big />
         )}

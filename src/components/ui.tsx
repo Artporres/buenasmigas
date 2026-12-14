@@ -4,6 +4,7 @@ import type { ButtonHTMLAttributes, ChangeEvent, InputHTMLAttributes, ReactNode,
   SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 import { Check, ChevronDown, Star, X } from 'lucide-react'
 import { useI18n } from '@/i18n'
+import { usePhotoUrl } from '@/lib/photos'
 import { MEAL_EMOJI } from '@/lib/constants'
 import { pictureFor } from '@/lib/images'
 import type { MealType } from '@/lib/types'
@@ -194,16 +195,7 @@ function OptionSheet({
                   on ? 'bg-primary-container font-medium text-on-primary-container' : 'text-on-surface hover:bg-surface-variant',
                 )}
               >
-                {o.image && (
-                  <img
-                    src={o.image}
-                    alt=""
-                    width={36}
-                    height={36}
-                    loading="lazy"
-                    className="h-9 w-9 shrink-0 rounded-xl object-cover"
-                  />
-                )}
+                <OptionImage src={o.image} className="h-9 w-9 shrink-0 rounded-xl object-cover" />
                 <span className="min-w-0 flex-1">{o.label}</span>
                 {on && <Check size={17} className="shrink-0 text-primary" />}
               </button>
@@ -217,6 +209,18 @@ function OptionSheet({
     </div>,
     document.body,
   )
+}
+
+/**
+ * The picture next to an option. It may be one that ships with the app or a
+ * photo of the family's, which lives in a private bucket and has to be
+ * signed; this is the one place that difference shows up in a form.
+ */
+function OptionImage({ src, className }: { src?: string; className?: string }) {
+  const url = usePhotoUrl(src)
+  if (!src) return null
+  if (!url) return <span className={cn(className, 'bg-surface-variant')} />
+  return <img src={url} alt="" loading="lazy" className={className} />
 }
 
 /**
@@ -242,16 +246,7 @@ export function Select({ className, value, onChange, children, disabled }: Selec
         aria-expanded={open}
         className={cn(inputBase, 'flex items-center justify-between gap-2 text-left disabled:opacity-50', className)}
       >
-        {shown?.image && (
-          <img
-            src={shown.image}
-            alt=""
-            width={24}
-            height={24}
-            loading="lazy"
-            className="h-6 w-6 shrink-0 rounded-md object-cover"
-          />
-        )}
+        <OptionImage src={shown?.image} className="h-6 w-6 shrink-0 rounded-md object-cover" />
         <span className="min-w-0 flex-1 truncate">{shown?.label ?? ''}</span>
         <ChevronDown size={16} aria-hidden className="shrink-0 text-on-surface-variant" />
       </button>

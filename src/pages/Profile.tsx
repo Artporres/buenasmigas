@@ -4,11 +4,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, LogOut, Smartphone } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/state/AuthProvider'
-import { useBaby, useFamilyId, useFamilyMembers, useUpdateBaby, useUpdateProfile } from '@/data/hooks'
+import { useBaby, useFamilyId, useUpdateBaby, useUpdateProfile } from '@/data/hooks'
 import { useI18n } from '@/i18n'
 import type { Lang } from '@/i18n'
-import { Button, Card, Chip, Field, Input, SectionTitle } from '@/components/ui'
+import { Button, Card, Chip, Field, Input, SectionTitle, Sheet } from '@/components/ui'
 import { Page } from '@/components/Layout'
+import { FamilySection } from '@/components/FamilySection'
+import { PrivacyNotice } from '@/components/PrivacyNotice'
 import { useToast } from '@/components/Toast'
 
 export function Profile() {
@@ -18,7 +20,6 @@ export function Profile() {
   const qc = useQueryClient()
   const { profile, signOut } = useAuth()
   const familyId = useFamilyId()
-  const { data: members = [] } = useFamilyMembers()
   const { data: baby } = useBaby()
   const updateProfile = useUpdateProfile()
   const updateBaby = useUpdateBaby()
@@ -28,10 +29,11 @@ export function Profile() {
     enabled: !!familyId,
     queryFn: async () => {
       const { data } = await supabase.from('families').select('*').eq('id', familyId!).single()
-      return data as { id: string; name: string } | null
+      return data as { id: string; name: string; owner_id: string | null } | null
     },
   })
 
+  const [privacyOpen, setPrivacyOpen] = useState(false)
   const [name, setName] = useState('')
   const [familyName, setFamilyName] = useState('')
   const [babyName, setBabyName] = useState('')
@@ -104,26 +106,25 @@ export function Profile() {
           <Field label={t('profile.familyName')}>
             <Input value={familyName} onChange={(e) => setFamilyName(e.target.value)} />
           </Field>
-          <div>
-            <span className="mb-1.5 block text-sm font-semibold text-on-surface-variant">{t('profile.members')}</span>
-            <ul className="space-y-1.5">
-              {members.map((m) => (
-                <li key={m.id} className="flex items-center gap-2.5 rounded-xl bg-surface-variant px-3 py-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-bold text-on-primary">
-                    {(m.display_name || '?').charAt(0).toUpperCase()}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-on-surface">{m.display_name}</span>
-                    <span className="block truncate text-[11px] text-on-surface-variant">{m.email}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
         </Card>
       </section>
 
       <Button className="w-full" onClick={() => void saveAll()}>{t('common.save')}</Button>
+
+      {familyId && (
+        <FamilySection
+          familyId={familyId}
+          familyName={family?.name ?? ''}
+          ownerId={family?.owner_id ?? null}
+        />
+      )}
+
+      <button
+        onClick={() => setPrivacyOpen(true)}
+        className="w-full py-1 text-center text-xs font-medium text-primary underline"
+      >
+        {t('privacy.read')}
+      </button>
 
       <Card className="flex gap-3 p-4">
         <Smartphone size={20} className="shrink-0 text-primary-container0" />
@@ -133,9 +134,13 @@ export function Profile() {
         </div>
       </Card>
 
-      <Button variant="danger" className="w-full" onClick={() => void signOut()}>
+      <Button variant="ghost" className="w-full" onClick={() => void signOut()}>
         <LogOut size={16} /> {t('auth.signOut')}
       </Button>
+
+      <Sheet open={privacyOpen} onClose={() => setPrivacyOpen(false)} title={t('privacy.title')}>
+        <PrivacyNotice />
+      </Sheet>
     </Page>
   )
 }

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { clearPhotos } from '@/lib/photos'
 import { supabase } from '@/lib/supabase'
 import type { Profile } from '@/lib/types'
 import { useI18n } from '@/i18n'
@@ -90,6 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       async signOut() {
         await supabase.auth.signOut()
+        clearPhotos()
         setProfile(null)
         setProfileError(null)
       },

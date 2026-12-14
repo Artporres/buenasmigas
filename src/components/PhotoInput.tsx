@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
 import { Camera, Trash2 } from 'lucide-react'
 import { uploadImage } from '@/lib/upload'
+import { useFamilyId } from '@/data/hooks'
 import { useI18n } from '@/i18n'
+import { Photo } from './Photo'
 import { Button } from './ui'
 
 export function PhotoInput({
@@ -13,6 +15,7 @@ export function PhotoInput({
   className?: string
 }) {
   const { t } = useI18n()
+  const familyId = useFamilyId()
   const ref = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -22,7 +25,8 @@ export function PhotoInput({
     setBusy(true)
     setError(null)
     try {
-      onChange(await uploadImage(file, folder))
+      if (!familyId) throw new Error('no_family')
+      onChange(await uploadImage(file, folder, familyId))
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -42,7 +46,7 @@ export function PhotoInput({
       />
       {value ? (
         <div className="relative overflow-hidden rounded-2xl ring-1 ring-outline-variant">
-          <img src={value} alt="" className="h-44 w-full object-cover" />
+          <Photo path={value} className="h-44 w-full object-cover" />
           <div className="absolute bottom-2 right-2 flex gap-2">
             <Button size="sm" variant="secondary" type="button" onClick={() => ref.current?.click()}>
               {t('common.changePhoto')}

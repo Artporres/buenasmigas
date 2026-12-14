@@ -27,6 +27,10 @@ every change shows up on the other device through Supabase realtime.
    `ensure_profile` bootstrap function and the `media` storage bucket for photos.
    (The same thing split in two, if you prefer: `supabase/01_schema.sql` then
    `supabase/02_seed_and_rpc.sql`. Re-running any of them is safe.)
+   Then run `supabase/03_add_foods.sql` and `supabase/04_sharing.sql`, in that
+   order. The last one is what turns a one-family install into one where each
+   sign-up creates or joins a family of its own, and it makes the photo bucket
+   private; without it the app will sit on the welcome screen with nothing to do.
 3. In **Authentication → Providers → Email**, make sure email sign-up is enabled.
 4. In **Authentication → URL Configuration**, set **Site URL** to the address the
    app is actually served from. That is where the confirmation link in the sign-up
@@ -157,29 +161,50 @@ created it, and the meal card shows it.
 other parent's screen as soon as something changes, so duplicate records are
 unlikely even when you are both in the app.
 
-## Closing the family
+## Families, and how they stay apart
 
-`ensure_profile()` puts the first account into a new family and the second into
-that same family — which is what lets the second parent join with no invitation
-code. From the **third** sign-up on it raises `family_closed`, no profile is
-created, and the app shows a "this family is closed" screen with a sign-out
-button rather than hanging.
+A sign-up lands with a profile and no family, and the welcome screen offers two
+doors: create one, or join one with a code. That is the whole of it — there are
+no roles beyond "whoever created the family", who is the only one who can remove
+a member or delete the lot.
 
-This matters the moment the app lives on a public address: without it, anyone who
-found the page and signed up would land inside your family and see every meal,
-photo and note. The guard is `family_is_full()`:
+**An invitation is a code tied to an email address.** `invite_member()` writes
+the address down; `accept_invitation()` refuses unless the person signing in has
+that same address, so a code typed wrong, forwarded or guessed opens nothing.
+Five refusals in an hour and the door stops answering. The invited person is
+shown the family's name and the baby's before they commit, because the last
+check against a code sent to the wrong person is a human reading it. Codes last
+seven days and work once.
 
-```sql
-select count(*) >= 2 from profiles
+Row level security does the rest: every table is scoped to `my_family_id()`, so
+a session belonging to another family has nothing to read. **Photos are the part
+that needs more than a policy.** The `media` bucket is private and filed by
+family (`{family_id}/{folder}/{uuid}.jpg`), the policies compare that first
+folder against the caller's family, and the app reads a photo through a signed
+link that expires. The service worker caches the file ignoring the signature, so
+renewing a link does not mean downloading the picture again.
+
+### Deleting
+
+Three separate things, kept separate on purpose:
+
+| | What goes | What stays |
+|---|---|---|
+| **Leave the family** | your access to it | the diary, for whoever stays; what you wrote, unsigned |
+| **Delete my account** | your account and access | the diary, unless you were the last one in |
+| **Delete the family** | every meal, recipe, photo and member profile | the other members' accounts, with no family |
+
+The first is a database function. The other two run in the `delete-account`
+edge function, because removing the row in `auth.users` needs the service key —
+which must never reach a phone — and because emptying the family's folder in
+storage has to be done explicitly: the cascade takes the rows and would leave
+every photo behind, paid for and unreachable. There is no grace period.
+
+Deploy it once, with the Supabase CLI:
+
+```bash
+supabase functions deploy delete-account
 ```
-
-To run the app for a different family, use a separate Supabase project. To change
-the limit, edit `family_is_full()` in `supabase/02_seed_and_rpc.sql` and re-run
-that file — it is written to be re-runnable.
-
-> Row level security is the other half of this: even if someone did get an
-> account, every table is scoped to `my_family_id()`, so there is nothing for a
-> stranger's session to read.
 
 ## Data model
 

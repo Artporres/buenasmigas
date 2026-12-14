@@ -4,6 +4,7 @@ import { foodName, useI18n } from '@/i18n'
 import { useFamilyMembers, useRateMeal } from '@/data/hooks'
 import { Badge, Button, Card, MealIcon, StarRating, cn } from './ui'
 import { StatusDot } from './FoodPicker'
+import { Photo } from './Photo'
 
 export function MealCard({
   meal, onComplete, onEdit, showDate,
@@ -22,9 +23,7 @@ export function MealCard({
 
   return (
     <Card className="overflow-hidden">
-      {meal.photo_url && (
-        <img src={meal.photo_url} alt="" className="h-36 w-full object-cover" />
-      )}
+      <Photo path={meal.photo_url} className="h-36 w-full object-cover" />
       <div className="p-3">
         <div className="flex items-start gap-2">
           <MealIcon type={meal.meal_type} size={18} />

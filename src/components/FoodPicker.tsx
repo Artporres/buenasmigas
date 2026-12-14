@@ -5,6 +5,7 @@ import { foodName, useI18n } from '@/i18n'
 import type { Food, FoodCategory, FoodStatus } from '@/lib/types'
 import { CATEGORY_CLASS, CATEGORY_EMOJI, FOOD_CATEGORIES, STATUS_CLASS, STATUS_DOT } from '@/lib/constants'
 import { pictureFor } from '@/lib/images'
+import { usePhotoUrl } from '@/lib/photos'
 import { Badge, Button, Chip, Input, Sheet, cn } from './ui'
 
 export function StatusDot({ status, className }: { status: FoodStatus; className?: string }) {
@@ -42,7 +43,7 @@ export function FoodAvatar({
 }) {
   // A photo the family took, then the picture that ships with the app for this
   // food, then one for its whole group, then the emoji.
-  const src = food.image_url
+  const src = usePhotoUrl(food.image_url)
     ?? pictureFor('food', food.name_en)
     ?? pictureFor('category', food.category)
   if (src) {

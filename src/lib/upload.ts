@@ -1,3 +1,4 @@
+import { rememberPhoto } from './photos'
 import { supabase } from './supabase'
 
 /** Downscales an image in the browser before upload so photos stay small. */
@@ -20,13 +21,21 @@ async function shrink(file: File, max = 1280, quality = 0.82): Promise<Blob> {
   return blob ?? file
 }
 
-export async function uploadImage(file: File, folder: string): Promise<string> {
+/**
+ * Uploads a photo into the family's own folder and returns its path.
+ *
+ * The path is what gets written in the diary: the bucket is private, so
+ * there is no permanent address to store. The link for the photo just
+ * uploaded is kept in hand, so the form shows it without asking again.
+ */
+export async function uploadImage(file: File, folder: string, familyId: string): Promise<string> {
   const blob = await shrink(file)
-  const name = `${folder}/${crypto.randomUUID()}.jpg`
+  const path = `${familyId}/${folder}/${crypto.randomUUID()}.jpg`
   const { error } = await supabase.storage
     .from('media')
-    .upload(name, blob, { contentType: 'image/jpeg', upsert: false })
+    .upload(path, blob, { contentType: 'image/jpeg', upsert: false })
   if (error) throw error
-  const { data } = supabase.storage.from('media').getPublicUrl(name)
-  return data.publicUrl
+  const { data } = await supabase.storage.from('media').createSignedUrl(path, 60 * 60 * 24 * 7)
+  if (data?.signedUrl) rememberPhoto(path, data.signedUrl)
+  return path
 }

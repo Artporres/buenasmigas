@@ -17,6 +17,7 @@ import { fmtDate, toISODate } from '@/lib/format'
 import { Badge, Button, Card, Chip, Field, SectionTitle, Select, Sheet, Spinner, Textarea, Input } from '@/components/ui'
 import { Page } from '@/components/Layout'
 import { FoodAvatar, StatusBadge } from '@/components/FoodPicker'
+import { Photo, usePhotoUrl } from '@/components/Photo'
 import { FoodSheet } from '@/components/FoodSheet'
 import { PhotoInput } from '@/components/PhotoInput'
 import { pictureFor } from '@/lib/images'
@@ -47,11 +48,14 @@ export function FoodDetail() {
 
   const who = (uid: string | null) => members.find((m) => m.id === uid)?.display_name
 
+  // The wide header only earns its space with a picture of this very food:
+  // the group picture would say nothing here. Asked for before the early
+  // return below, because a hook cannot be skipped on a later render.
+  const ownPhoto = usePhotoUrl(food?.image_url)
+
   if (isLoading || !food) return <Page title=""><Spinner /></Page>
 
-  // The wide header only earns its space with a picture of this very food:
-  // the group picture would say nothing here.
-  const hero = food.image_url ?? pictureFor('food', food.name_en)
+  const hero = ownPhoto ?? pictureFor('food', food.name_en)
 
   return (
     <Page
@@ -235,7 +239,7 @@ export function FoodDetail() {
                     <Trash2 size={15} />
                   </button>
                 </div>
-                {r.photo_url && <img src={r.photo_url} alt="" className="mt-2 h-32 w-full rounded-xl object-cover" />}
+                <Photo path={r.photo_url} className="mt-2 h-32 w-full rounded-xl object-cover" />
               </li>
             ))}
           </ul>

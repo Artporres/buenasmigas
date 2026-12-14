@@ -10,6 +10,7 @@ import { Spinner } from '@/components/ui'
 import { Setup } from '@/pages/Setup'
 import { Login } from '@/pages/Login'
 import { AccessBlocked } from '@/pages/AccessBlocked'
+import { Onboarding } from '@/pages/Onboarding'
 import { Home } from '@/pages/Home'
 import { Foods } from '@/pages/Foods'
 import { FoodDetail } from '@/pages/FoodDetail'
@@ -53,11 +54,13 @@ function Shell() {
   }
   if (!session) return <Login />
   if (!profile) {
-    // signed in but with no profile: either still loading, or refused by the family lock
+    // signed in but with no profile row: either still loading, or the database said no
     return profileError
       ? <AccessBlocked />
       : <div className="flex min-h-full items-center justify-center"><Spinner /></div>
   }
+  // A profile with no family has not chosen one yet: create or join, nothing else.
+  if (!profile.family_id) return <Onboarding />
 
   return (
     <>

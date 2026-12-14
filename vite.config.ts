@@ -66,11 +66,15 @@ export default defineConfig(({ mode }) => {
           navigateFallback: `${base}index.html`,
           runtimeCaching: [
             {
-              urlPattern: ({ url }) => url.pathname.includes('/storage/v1/object/public/'),
+              urlPattern: ({ url }) => url.pathname.includes('/storage/v1/object/'),
               handler: 'CacheFirst',
               options: {
                 cacheName: 'littlebites-images',
                 expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 30 },
+                // A private photo is read through a signed link, and the
+                // signature changes every time it is renewed. Without this the
+                // phone would download the same picture again every week.
+                matchOptions: { ignoreSearch: true },
               },
             },
           ],

@@ -6,6 +6,7 @@ import { useI18n } from '@/i18n'
 import { RECIPE_CATEGORIES } from '@/lib/constants'
 import { Button, Card, Chip, EmptyState, Input, RecipeCover, Spinner, cn } from '@/components/ui'
 import { Page } from '@/components/Layout'
+import { Photo } from '@/components/Photo'
 import { RecipeSheet } from '@/components/RecipeSheet'
 
 export function Recipes() {
@@ -70,7 +71,7 @@ export function Recipes() {
             <Link key={r.id} to={'/recipes/' + r.id}>
               <Card className="h-full overflow-hidden">
                 {r.photo_url ? (
-                  <img src={r.photo_url} alt="" className="h-28 w-full object-cover" />
+                  <Photo path={r.photo_url} className="h-28 w-full object-cover" />
                 ) : (
                   <RecipeCover category={r.category} className="h-28" />
                 )}

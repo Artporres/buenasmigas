@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useAuth } from '@/state/AuthProvider'
 import { useI18n } from '@/i18n'
-import { Button, Card, Field, Input } from '@/components/ui'
+import { Button, Card, Checkbox, Field, Input, Sheet } from '@/components/ui'
+import { PrivacyNotice } from '@/components/PrivacyNotice'
 
 export function Login() {
   const { t, lang, setLang } = useI18n()
@@ -13,6 +14,8 @@ export function Login() {
   const [error, setError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [accepted, setAccepted] = useState(false)
+  const [privacyOpen, setPrivacyOpen] = useState(false)
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -71,10 +74,30 @@ export function Login() {
               autoComplete={mode === 'in' ? 'current-password' : 'new-password'} required minLength={6} />
           </Field>
 
+          {/* Consent is asked for once, here, and written down with the date
+              and the version of the notice when the family is created. */}
+          {mode === 'up' && (
+            <div className="space-y-1.5">
+              <Checkbox
+                checked={accepted}
+                onChange={setAccepted}
+                label={t('privacy.accept')}
+                hint={t('privacy.acceptHint')}
+              />
+              <button
+                type="button"
+                onClick={() => setPrivacyOpen(true)}
+                className="px-1 text-xs font-medium text-primary underline"
+              >
+                {t('privacy.read')}
+              </button>
+            </div>
+          )}
+
           {error && <p className="rounded-xl bg-error-container px-3 py-2 text-sm text-error">{error}</p>}
           {info && <p className="rounded-xl bg-primary-container px-3 py-2 text-sm text-primary">{info}</p>}
 
-          <Button type="submit" className="w-full" disabled={busy}>
+          <Button type="submit" className="w-full" disabled={busy || (mode === 'up' && !accepted)}>
             {mode === 'in' ? t('auth.signIn') : t('auth.signUp')}
           </Button>
         </form>
@@ -88,6 +111,10 @@ export function Login() {
       </Card>
 
       <p className="px-4 text-center text-xs text-on-surface-variant">{t('auth.intro')}</p>
+
+      <Sheet open={privacyOpen} onClose={() => setPrivacyOpen(false)} title={t('privacy.title')}>
+        <PrivacyNotice />
+      </Sheet>
     </div>
   )
 }
