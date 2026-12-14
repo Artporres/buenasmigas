@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/state/AuthProvider'
 import type {
-  Baby, Consumption, Food, FoodStatus, Meal, MealType,
+  Baby, Consumption, Family, Food, FoodStatus, Meal, MealType,
   Profile, Reaction, Recipe, ShoppingItem,
 } from '@/lib/types'
 
@@ -30,6 +30,32 @@ export function useFamilyId() {
 }
 
 /* ---------------------------------------------------------------- family */
+
+export function useFamily() {
+  const familyId = useFamilyId()
+  return useQuery({
+    queryKey: ['family', familyId],
+    enabled: !!familyId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('families').select('*').eq('id', familyId!).single()
+      if (error) throw new Error(error.message)
+      return data as Family
+    },
+  })
+}
+
+export function useUpdateFamily() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (patch: { id: string; name: string }) => {
+      const { error } = await supabase
+        .from('families').update({ name: patch.name }).eq('id', patch.id)
+      if (error) throw error
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['family'] }),
+  })
+}
 
 export function useFamilyMembers() {
   const familyId = useFamilyId()

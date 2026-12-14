@@ -9,6 +9,13 @@ export type MealType = 'breakfast' | 'lunch' | 'snack' | 'dinner'
 export type MealStatus = 'planned' | 'completed'
 export type ItemKind = 'planned' | 'actual'
 
+export interface Family {
+  id: string
+  name: string
+  owner_id: string | null
+  created_at: string
+}
+
 export interface Profile {
   id: string
   family_id: string | null

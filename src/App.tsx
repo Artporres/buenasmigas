@@ -18,7 +18,11 @@ import { Planner } from '@/pages/Planner'
 import { Recipes } from '@/pages/Recipes'
 import { RecipeDetail } from '@/pages/RecipeDetail'
 import { History } from '@/pages/History'
-import { Profile } from '@/pages/Profile'
+import { Account } from '@/pages/account/Account'
+import { AccountYou } from '@/pages/account/AccountYou'
+import { AccountBaby } from '@/pages/account/AccountBaby'
+import { AccountFamily } from '@/pages/account/AccountFamily'
+import { AccountData } from '@/pages/account/AccountData'
 
 /** '' while developing, '/littlebites' once served from GitHub Pages. */
 const BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '')
@@ -73,7 +77,11 @@ function Shell() {
         <Route path="/recipes" element={<Recipes />} />
         <Route path="/recipes/:id" element={<RecipeDetail />} />
         <Route path="/history" element={<History />} />
-        <Route path="/profile" element={<Profile />} />
+        <Route path="/profile" element={<Account />} />
+        <Route path="/profile/you" element={<AccountYou />} />
+        <Route path="/profile/baby" element={<AccountBaby />} />
+        <Route path="/profile/family" element={<AccountFamily />} />
+        <Route path="/profile/data" element={<AccountData />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <BottomNav />
