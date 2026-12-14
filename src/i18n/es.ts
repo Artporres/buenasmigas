@@ -303,7 +303,7 @@ export const es: Dict = {
   'rcat.dinner': 'Cena',
   'rcat.snack': 'Merienda',
   'rcat.puree': 'Purés',
-  'rcat.finger_food': 'Para coger con la mano',
+  'rcat.finger_food': 'Con la mano',
   'rcat.other': 'Otras',
 
   'history.title': 'Historial',

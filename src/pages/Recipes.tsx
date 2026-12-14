@@ -81,9 +81,10 @@ export function Recipes() {
                     {r.is_favorite && <Heart size={14} className="shrink-0 fill-secondary text-on-secondary-container" />}
                   </div>
                   <div className="mt-1 flex items-center gap-2 text-[11px] text-on-surface-variant">
-                    <span>{t('rcat.' + r.category)}</span>
+                    {/* the label gives way first: the time is the shorter and the more useful */}
+                    <span className="min-w-0 truncate">{t('rcat.' + r.category)}</span>
                     {r.prep_minutes ? (
-                      <span className="flex items-center gap-0.5">
+                      <span className="flex shrink-0 items-center gap-0.5">
                         <Clock3 size={11} /> {r.prep_minutes} {t('recipe.minutes')}
                       </span>
                     ) : null}
