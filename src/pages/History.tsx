@@ -9,6 +9,7 @@ import { FOOD_CATEGORIES, MEAL_TYPES } from '@/lib/constants'
 import type { FoodCategory, MealType } from '@/lib/types'
 import { Button, Card, Chip, EmptyState, Field, Input, MealIcon, Select, Spinner } from '@/components/ui'
 import { Page } from '@/components/Layout'
+import { BabyBar } from '@/components/BabyBar'
 import { MealCard } from '@/components/MealCard'
 
 export function History() {
@@ -58,6 +59,7 @@ export function History() {
   return (
     <Page
       title={t('history.title')}
+      below={<BabyBar />}
       subtitle={t('history.results', { n: list.length })}
       right={
         <Button

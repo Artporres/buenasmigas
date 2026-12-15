@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/reac
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import { I18nProvider } from '@/i18n'
 import { AuthProvider, useAuth } from '@/state/AuthProvider'
+import { BabyProvider } from '@/state/BabyProvider'
 import { ToastProvider } from '@/components/Toast'
 import { BottomNav } from '@/components/Layout'
 import { Spinner } from '@/components/ui'
@@ -67,7 +68,7 @@ function Shell() {
   if (!profile.family_id) return <Onboarding />
 
   return (
-    <>
+    <BabyProvider>
       <RealtimeSync />
       <Routes>
         <Route path="/" element={<Home />} />
@@ -85,7 +86,7 @@ function Shell() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <BottomNav />
-    </>
+    </BabyProvider>
   )
 }
 

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { addDays, startOfWeek } from 'date-fns'
 import { Apple, ChevronRight, Plus, ShoppingBasket, UserRound } from 'lucide-react'
-import { useBaby, useFoods, useMeals, useShoppingList } from '@/data/hooks'
+import { useBabies, useFoods, useMeals, useShoppingList } from '@/data/hooks'
 import { useAuth } from '@/state/AuthProvider'
 import { foodName, useI18n } from '@/i18n'
 import { ageInMonths, fmtDate, fmtDayLabel, toISODate } from '@/lib/format'
@@ -64,7 +64,7 @@ export function Home() {
   const { t, lang } = useI18n()
   const navigate = useNavigate()
   const { profile } = useAuth()
-  const { data: baby } = useBaby()
+  const { data: babies } = useBabies()
   const { data: foods = [], isLoading: foodsLoading } = useFoods()
   const { data: shopping = [] } = useShoppingList()
 
@@ -114,11 +114,13 @@ export function Home() {
   )
 
   const pendingShopping = shopping.filter((i) => !i.checked).length
-  const months = ageInMonths(baby?.birth_date)
-  const subtitle = [
-    fmtDayLabel(today, lang, t),
-    baby?.name && (months === null ? baby.name : `${baby.name} (${t('home.ageMonths', { n: months })})`),
-  ].filter(Boolean).join(' · ')
+  // Home is about the household, not about one child: everybody who eats
+  // here is named, each with their own age.
+  const who = babies.map((b) => {
+    const m = ageInMonths(b.birth_date)
+    return m === null ? b.name : `${b.name} (${t('home.ageMonths', { n: m })})`
+  }).join(' · ')
+  const subtitle = [fmtDayLabel(today, lang, t), who].filter(Boolean).join(' · ')
 
   return (
     <Page

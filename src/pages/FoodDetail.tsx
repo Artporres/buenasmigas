@@ -16,6 +16,7 @@ import {
 import { fmtDate, toISODate } from '@/lib/format'
 import { Badge, Button, Card, Chip, Field, SectionTitle, Select, Sheet, Spinner, Textarea, Input } from '@/components/ui'
 import { Page } from '@/components/Layout'
+import { BabyBar } from '@/components/BabyBar'
 import { FoodAvatar, StatusBadge } from '@/components/FoodPicker'
 import { Photo, usePhotoUrl } from '@/components/Photo'
 import { FoodSheet } from '@/components/FoodSheet'
@@ -60,6 +61,7 @@ export function FoodDetail() {
   return (
     <Page
       title={foodName(food, lang)}
+      below={<BabyBar />}
       subtitle={`${CATEGORY_EMOJI[food.category]} ${t('category.' + food.category)}`}
       right={
         <div className="flex gap-1.5">

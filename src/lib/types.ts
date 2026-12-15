@@ -34,6 +34,22 @@ export interface Baby {
   avatar_url: string | null
 }
 
+/**
+ * What has happened between one child and one food. The food itself says
+ * what it is; this says what it has been for them.
+ */
+export interface BabyFood {
+  id: string
+  family_id: string
+  baby_id: string
+  food_id: string
+  status: FoodStatus
+  first_introduced_at: string | null
+  last_consumed_at: string | null
+  introduced_by: string | null
+  updated_at: string
+}
+
 export interface Food {
   id: string
   family_id: string

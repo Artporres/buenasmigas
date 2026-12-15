@@ -40,11 +40,16 @@ export function BottomNav() {
 }
 
 export function Page({
-  title, right, children, subtitle,
+  title, right, children, subtitle, below,
 }: {
   title: string
   subtitle?: string
   right?: React.ReactNode
+  /**
+   * Sits inside the sticky header, under the title. For what has to stay in
+   * sight while the page scrolls — on a screen about one child, which child.
+   */
+  below?: React.ReactNode
   children: React.ReactNode
 }) {
   return (
@@ -59,6 +64,7 @@ export function Page({
           </div>
           {right}
         </div>
+        {below}
       </header>
       <main className="space-y-6 px-5 pt-2">{children}</main>
     </div>

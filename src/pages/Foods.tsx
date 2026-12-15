@@ -7,6 +7,7 @@ import type { FoodCategory, FoodStatus } from '@/lib/types'
 import { FOOD_CATEGORIES, FOOD_STATUSES, NUTRITION_TAGS } from '@/lib/constants'
 import { Badge, Button, Card, Chip, Input, Spinner, cn } from '@/components/ui'
 import { Page } from '@/components/Layout'
+import { BabyBar } from '@/components/BabyBar'
 import { FoodAvatar, StatusDot, CategoryMark } from '@/components/FoodPicker'
 import { FoodSheet } from '@/components/FoodSheet'
 
@@ -46,6 +47,7 @@ export function Foods() {
   return (
     <Page
       title={t('food.title')}
+      below={<BabyBar />}
       right={
         <Button size="sm" onClick={() => setNewOpen(true)}>
           <Plus size={16} /> {t('common.add')}

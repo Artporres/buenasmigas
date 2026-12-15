@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/state/AuthProvider'
+import { useBabyContext } from '@/state/BabyProvider'
 import type {
-  Baby, Consumption, Family, Food, FoodStatus, Meal, MealType,
+  Baby, BabyFood, Consumption, Family, Food, FoodStatus, Meal, MealType,
   Profile, Reaction, Recipe, ShoppingItem,
 } from '@/lib/types'
 
@@ -70,19 +71,21 @@ export function useFamilyMembers() {
   })
 }
 
+/** Every child in the family, eldest first. */
+export function useBabies() {
+  const { babies, isLoading } = useBabyContext()
+  return { data: babies, isLoading }
+}
+
+/**
+ * The child the screens are showing. It used to be «the first baby», which
+ * was the same thing while a family could only have one; now it follows the
+ * switcher, and every hook that stamps a `baby_id` follows it with no change
+ * of its own.
+ */
 export function useBaby() {
-  const familyId = useFamilyId()
-  return useQuery({
-    queryKey: ['baby', familyId],
-    enabled: !!familyId,
-    queryFn: async () => {
-      const rows = unwrap<Baby[]>(
-        await supabase.from('babies').select('*').eq('family_id', familyId!)
-          .order('created_at').limit(1),
-      )
-      return rows[0] ?? null
-    },
-  })
+  const { baby, isLoading } = useBabyContext()
+  return { data: baby, isLoading }
 }
 
 export function useUpdateBaby() {
@@ -93,7 +96,40 @@ export function useUpdateBaby() {
       const { error } = await supabase.from('babies').update(rest).eq('id', id)
       if (error) throw error
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['baby'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['babies'] }),
+  })
+}
+
+export function useAddBaby() {
+  const qc = useQueryClient()
+  const familyId = useFamilyId()
+  return useMutation({
+    mutationFn: async (baby: { name: string; birth_date: string | null }) => {
+      const { data, error } = await supabase.from('babies')
+        .insert({ ...baby, family_id: familyId })
+        .select('id').single()
+      // the database holds the ceiling, so it is the same answer everywhere
+      if (error) throw new Error(error.message)
+      return (data as { id: string }).id
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['babies'] }),
+  })
+}
+
+/**
+ * Deleting a child deletes what was written about them — meals, what they
+ * ate, their reactions, their food history. Every one of those rows names
+ * the baby and is cascaded by the database, so there is nothing to sweep up
+ * here and nothing left half-deleted if this call is interrupted.
+ */
+export function useDeleteBaby() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('babies').delete().eq('id', id)
+      if (error) throw new Error(error.message)
+    },
+    onSuccess: () => qc.invalidateQueries(),
   })
 }
 
@@ -115,27 +151,70 @@ export function useUpdateProfile() {
 
 /* ----------------------------------------------------------------- foods */
 
+/**
+ * A food carries two different things. What it is — name, category, picture,
+ * allergens — belongs to the family. What has happened with it — introduced,
+ * well tolerated, since when — belongs to one child, and lives in
+ * `baby_foods`.
+ *
+ * The screens only ever ask about one child at a time, so rather than make
+ * every one of them join the two, the chosen child's history is folded into
+ * the food on the way out. `food.status` keeps meaning what it always meant;
+ * it just answers for whoever the switcher is showing.
+ *
+ * A child with no row for a food has not been given it: that is the whole of
+ * «not introduced», and it is why nobody writes 79 rows per child.
+ */
+async function withBabyHistory<T extends Food>(foods: T[], babyId: string | null): Promise<T[]> {
+  const blank = { status: 'not_introduced' as FoodStatus, first_introduced_at: null,
+                  last_consumed_at: null, introduced_by: null }
+  if (!babyId || !foods.length) return foods.map((f) => ({ ...f, ...blank }))
+
+  const { data } = await supabase.from('baby_foods')
+    .select('food_id, status, first_introduced_at, last_consumed_at, introduced_by')
+    .eq('baby_id', babyId)
+    .in('food_id', foods.map((f) => f.id))
+  const mine = new Map(
+    ((data ?? []) as BabyFood[]).map((r) => [r.food_id, r]),
+  )
+  return foods.map((f) => {
+    const h = mine.get(f.id)
+    return {
+      ...f,
+      status: h?.status ?? blank.status,
+      first_introduced_at: h?.first_introduced_at ?? null,
+      last_consumed_at: h?.last_consumed_at ?? null,
+      introduced_by: h?.introduced_by ?? null,
+    }
+  })
+}
+
 export function useFoods() {
   const familyId = useFamilyId()
+  const { babyId } = useBabyContext()
   return useQuery({
-    queryKey: ['foods', familyId],
+    queryKey: ['foods', familyId, babyId],
     enabled: !!familyId,
-    queryFn: async () =>
-      unwrap<Food[]>(
+    queryFn: async () => {
+      const foods = unwrap<Food[]>(
         await supabase.from('foods').select('*').eq('family_id', familyId!)
           .order('name_es'),
-      ),
+      )
+      return withBabyHistory(foods, babyId)
+    },
   })
 }
 
 export function useFood(id?: string) {
+  const { babyId } = useBabyContext()
   return useQuery({
-    queryKey: ['food', id],
+    queryKey: ['food', id, babyId],
     enabled: !!id,
     queryFn: async () => {
       const { data, error } = await supabase.from('foods').select('*').eq('id', id!).single()
       if (error) throw new Error(error.message)
-      return data as Food
+      const [food] = await withBabyHistory([data as Food], babyId)
+      return food
     },
   })
 }
@@ -167,19 +246,27 @@ export function useSaveFood() {
 
 export function useSetFoodStatus() {
   const qc = useQueryClient()
+  const familyId = useFamilyId()
   const { profile } = useAuth()
+  const { babyId } = useBabyContext()
   return useMutation({
     mutationFn: async ({ id, status }: { id: string; status: FoodStatus }) => {
-      const patch: Record<string, unknown> = { status }
-      if (status !== 'not_introduced') {
-        const { data } = await supabase.from('foods')
-          .select('first_introduced_at').eq('id', id).single()
-        if (!(data as Food | null)?.first_introduced_at) {
-          patch.first_introduced_at = new Date().toISOString().slice(0, 10)
-          patch.introduced_by = profile?.id
-        }
+      if (!babyId) throw new Error('no_baby')
+      const { data } = await supabase.from('baby_foods')
+        .select('id, first_introduced_at')
+        .eq('baby_id', babyId).eq('food_id', id).maybeSingle()
+      const row = data as Pick<BabyFood, 'id' | 'first_introduced_at'> | null
+
+      const patch: Record<string, unknown> = {
+        family_id: familyId, baby_id: babyId, food_id: id, status,
+        updated_at: new Date().toISOString(),
       }
-      const { error } = await supabase.from('foods').update(patch).eq('id', id)
+      if (status !== 'not_introduced' && !row?.first_introduced_at) {
+        patch.first_introduced_at = new Date().toISOString().slice(0, 10)
+        patch.introduced_by = profile?.id
+      }
+      const { error } = await supabase.from('baby_foods')
+        .upsert(patch, { onConflict: 'baby_id,food_id' })
       if (error) throw new Error(error.message)
     },
     onSuccess: () => {
@@ -201,30 +288,36 @@ export function useDeleteFood() {
 }
 
 /** Records that a food was eaten on a date, without ever guessing tolerance. */
-async function touchFood(foodId: string, date: string, userId?: string) {
-  const { data } = await supabase.from('foods')
-    .select('status, first_introduced_at, last_consumed_at').eq('id', foodId).single()
-  const food = data as Pick<Food, 'status' | 'first_introduced_at' | 'last_consumed_at'> | null
-  if (!food) return
-  const patch: Record<string, unknown> = {}
-  if (!food.last_consumed_at || food.last_consumed_at < date) patch.last_consumed_at = date
-  if (!food.first_introduced_at || food.first_introduced_at > date) {
+async function touchFood(
+  foodId: string, babyId: string, familyId: string, date: string, userId?: string,
+) {
+  const { data } = await supabase.from('baby_foods')
+    .select('status, first_introduced_at, last_consumed_at')
+    .eq('baby_id', babyId).eq('food_id', foodId).maybeSingle()
+  const mine = data as Pick<BabyFood, 'status' | 'first_introduced_at' | 'last_consumed_at'> | null
+
+  const patch: Record<string, unknown> = {
+    family_id: familyId, baby_id: babyId, food_id: foodId,
+    updated_at: new Date().toISOString(),
+  }
+  if (!mine?.last_consumed_at || mine.last_consumed_at < date) patch.last_consumed_at = date
+  if (!mine?.first_introduced_at || mine.first_introduced_at > date) {
     patch.first_introduced_at = date
-    if (!food.first_introduced_at) patch.introduced_by = userId
+    if (!mine?.first_introduced_at) patch.introduced_by = userId
   }
   // first time it is actually eaten it becomes "introduced" — never "well tolerated"
-  if (food.status === 'not_introduced') patch.status = 'introduced'
-  if (Object.keys(patch).length) {
-    await supabase.from('foods').update(patch).eq('id', foodId)
-  }
+  if (!mine || mine.status === 'not_introduced') patch.status = 'introduced'
+
+  await supabase.from('baby_foods').upsert(patch, { onConflict: 'baby_id,food_id' })
 }
 
 /* ---------------------------------------------------------- consumptions */
 
 export function useConsumptions(foodId?: string) {
   const familyId = useFamilyId()
+  const { babyId } = useBabyContext()
   return useQuery({
-    queryKey: ['consumptions', familyId, foodId ?? 'all'],
+    queryKey: ['consumptions', familyId, babyId, foodId ?? 'all'],
     enabled: !!familyId,
     queryFn: async () => {
       let q = supabase.from('consumptions')
@@ -232,6 +325,7 @@ export function useConsumptions(foodId?: string) {
         .eq('family_id', familyId!)
         .order('date', { ascending: false })
         .limit(foodId ? 200 : 60)
+      if (babyId) q = q.eq('baby_id', babyId)
       if (foodId) q = q.eq('food_id', foodId)
       return unwrap<Consumption[]>(await q)
     },
@@ -245,11 +339,12 @@ export function useAddConsumption() {
   const { data: baby } = useBaby()
   return useMutation({
     mutationFn: async (c: Partial<Consumption> & { food_id: string; date: string }) => {
+      if (!baby || !familyId) throw new Error('no_baby')
       const { error } = await supabase.from('consumptions').insert({
-        ...c, family_id: familyId, baby_id: baby?.id ?? null, created_by: profile?.id,
+        ...c, family_id: familyId, baby_id: baby.id, created_by: profile?.id,
       })
       if (error) throw new Error(error.message)
-      await touchFood(c.food_id, c.date, profile?.id)
+      await touchFood(c.food_id, baby.id, familyId, c.date, profile?.id)
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['consumptions'] })
@@ -274,14 +369,16 @@ export function useDeleteConsumption() {
 
 export function useReactions(foodId?: string) {
   const familyId = useFamilyId()
+  const { babyId } = useBabyContext()
   return useQuery({
-    queryKey: ['reactions', familyId, foodId ?? 'all'],
+    queryKey: ['reactions', familyId, babyId, foodId ?? 'all'],
     enabled: !!familyId,
     queryFn: async () => {
       let q = supabase.from('reactions')
         .select('*, foods ( id, name_en, name_es, category )')
         .eq('family_id', familyId!)
         .order('occurred_at', { ascending: false })
+      if (babyId) q = q.eq('baby_id', babyId)
       if (foodId) q = q.eq('food_id', foodId)
       return unwrap<Reaction[]>(await q)
     },
@@ -367,7 +464,11 @@ export function useSaveMeal() {
   const qc = useQueryClient()
   const familyId = useFamilyId()
   const { profile } = useAuth()
-  const { data: baby } = useBaby()
+  // A planned meal is the household's. With one child it is plainly theirs;
+  // with brothers or sisters it is nobody's in particular, and saying so is
+  // better than naming whoever the switcher happened to be showing.
+  const { babies } = useBabyContext()
+  const mealBaby = babies.length === 1 ? babies[0].id : null
   return useMutation({
     mutationFn: async (input: MealInput) => {
       const base = {
@@ -384,7 +485,7 @@ export function useSaveMeal() {
         if (error) throw new Error(error.message)
       } else {
         const { data, error } = await supabase.from('meals').insert({
-          ...base, family_id: familyId, baby_id: baby?.id ?? null, created_by: profile?.id,
+          ...base, family_id: familyId, baby_id: mealBaby, created_by: profile?.id,
         }).select('id').single()
         if (error) throw new Error(error.message)
         mealId = (data as { id: string }).id
@@ -404,11 +505,18 @@ export function useSaveMeal() {
   })
 }
 
+/**
+ * A plate is cooked once and, in a family with brothers or sisters, eaten by
+ * all of them: the planner plans for the household, not for one child. So
+ * finishing a meal writes a row for each of them and moves each one's own
+ * history forward — one child may have met the carrot weeks before the
+ * other, and after this they both have.
+ */
 export function useCompleteMeal() {
   const qc = useQueryClient()
   const familyId = useFamilyId()
   const { profile } = useAuth()
-  const { data: baby } = useBaby()
+  const { babies } = useBabyContext()
   return useMutation({
     mutationFn: async (input: {
       meal: Meal
@@ -442,13 +550,13 @@ export function useCompleteMeal() {
       }).eq('id', meal.id)
       if (upErr) throw new Error(upErr.message)
 
-      // one consumption row per food actually eaten
+      // one row per food actually eaten, for each child at the table
       await supabase.from('consumptions').delete().eq('meal_id', meal.id)
-      if (input.foods.length) {
+      if (input.foods.length && babies.length) {
         const { error } = await supabase.from('consumptions').insert(
-          input.foods.map((f) => ({
+          babies.flatMap((b) => input.foods.map((f) => ({
             family_id: familyId,
-            baby_id: baby?.id ?? null,
+            baby_id: b.id,
             food_id: f.food_id,
             meal_id: meal.id,
             date: meal.date,
@@ -456,10 +564,14 @@ export function useCompleteMeal() {
             preparation: input.preparation ?? null,
             notes: input.observations ?? null,
             created_by: profile?.id,
-          })),
+          }))),
         )
         if (error) throw new Error(error.message)
-        for (const f of input.foods) await touchFood(f.food_id, meal.date, profile?.id)
+        for (const b of babies) {
+          for (const f of input.foods) {
+            await touchFood(f.food_id, b.id, familyId!, meal.date, profile?.id)
+          }
+        }
       }
     },
     onSuccess: () => {
@@ -499,41 +611,48 @@ export function useRateMeal() {
  * diary entry of theirs, not a side effect of a meal, so reopening a meal
  * must never clear it.
  */
-async function untouchFood(foodId: string) {
-  const { data: f } = await supabase.from('foods').select('status').eq('id', foodId).single()
-  const status = (f as { status: FoodStatus } | null)?.status
-  const appSet = status === 'introduced'
+async function untouchFood(foodId: string, babyId: string) {
+  const { data: f } = await supabase.from('baby_foods')
+    .select('id, status').eq('baby_id', babyId).eq('food_id', foodId).maybeSingle()
+  const row = f as Pick<BabyFood, 'id' | 'status'> | null
+  if (!row) return
+  const appSet = row.status === 'introduced'
 
   const { data } = await supabase.from('consumptions')
-    .select('date').eq('food_id', foodId).order('date')
+    .select('date').eq('food_id', foodId).eq('baby_id', babyId).order('date')
   const dates = ((data ?? []) as { date: string }[]).map((c) => c.date)
 
   if (!dates.length) {
     // Nothing eaten after all. For a parent-set food there is nothing of
     // ours left to take back.
     if (!appSet) return
-    await supabase.from('foods').update({
+    await supabase.from('baby_foods').update({
       status: 'not_introduced',
       first_introduced_at: null,
       last_consumed_at: null,
       introduced_by: null,
-    }).eq('id', foodId)
+    }).eq('id', row.id)
     return
   }
-  await supabase.from('foods').update({
+  await supabase.from('baby_foods').update({
     last_consumed_at: dates[dates.length - 1],
     ...(appSet ? { first_introduced_at: dates[0] } : {}),
-  }).eq('id', foodId)
+  }).eq('id', row.id)
 }
 
 export function useReopenMeal() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (mealId: string) => {
-      // Which foods to recompute, read before the rows go away.
+      // Which food, for which child, read before the rows go away. A meal
+      // the whole table shared has to be taken back from each of them.
       const { data: eaten } = await supabase.from('consumptions')
-        .select('food_id').eq('meal_id', mealId)
-      const foodIds = [...new Set(((eaten ?? []) as { food_id: string }[]).map((c) => c.food_id))]
+        .select('food_id, baby_id').eq('meal_id', mealId)
+      const pairs = [...new Map(
+        ((eaten ?? []) as { food_id: string; baby_id: string | null }[])
+          .filter((c) => c.baby_id)
+          .map((c) => [`${c.baby_id}:${c.food_id}`, c]),
+      ).values()]
 
       await supabase.from('consumptions').delete().eq('meal_id', mealId)
       await supabase.from('meal_items').delete().eq('meal_id', mealId).eq('kind', 'actual')
@@ -544,7 +663,7 @@ export function useReopenMeal() {
 
       // Completing the meal may have marked foods as introduced; it did not
       // happen after all.
-      for (const id of foodIds) await untouchFood(id)
+      for (const c of pairs) await untouchFood(c.food_id, c.baby_id!)
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['meals'] })
@@ -570,7 +689,11 @@ export function useMoveOrCopyMeal() {
   const qc = useQueryClient()
   const familyId = useFamilyId()
   const { profile } = useAuth()
-  const { data: baby } = useBaby()
+  // A planned meal is the household's. With one child it is plainly theirs;
+  // with brothers or sisters it is nobody's in particular, and saying so is
+  // better than naming whoever the switcher happened to be showing.
+  const { babies } = useBabyContext()
+  const mealBaby = babies.length === 1 ? babies[0].id : null
   return useMutation({
     mutationFn: async (input: {
       meal: Meal; date: string; meal_type: MealType; mode: 'copy' | 'move'
@@ -583,7 +706,7 @@ export function useMoveOrCopyMeal() {
       }
       const { data, error } = await supabase.from('meals').insert({
         family_id: familyId,
-        baby_id: baby?.id ?? null,
+        baby_id: mealBaby,
         date: input.date,
         meal_type: input.meal_type,
         name: input.meal.name,
