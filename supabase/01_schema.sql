@@ -61,7 +61,11 @@ create table if not exists foods (
   name_en text not null,
   name_es text not null,
   category food_category not null default 'other',
+  -- One note per language, like the name. `description` is the old single
+  -- column, kept only so an older copy of the app on a phone still works.
   description text,
+  description_en text,
+  description_es text,
   tags text[] not null default '{}',
   image_url text,
   status food_status not null default 'not_introduced',

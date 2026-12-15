@@ -56,7 +56,10 @@ export interface Food {
   name_en: string
   name_es: string
   category: FoodCategory
+  /** The old single note, in English. Nothing reads it; see 07_food_descriptions.sql. */
   description: string | null
+  description_en: string | null
+  description_es: string | null
   tags: string[]
   image_url: string | null
   status: FoodStatus

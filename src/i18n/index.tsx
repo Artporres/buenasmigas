@@ -63,3 +63,24 @@ export function foodName(
   if (!food) return ''
   return (lang === 'es' ? food.name_es : food.name_en) || food.name_en || food.name_es
 }
+
+/**
+ * The note under a food's name, in the language being read.
+ *
+ * Falls back to the other language before giving up, because a family writing
+ * their own food writes the note once; and last of all to `description`, the
+ * single English column of before, so a phone talking to a database where
+ * 07_food_descriptions.sql has not been run yet still shows something.
+ */
+export function foodDescription(
+  food:
+    | { description_en?: string | null; description_es?: string | null; description?: string | null }
+    | null
+    | undefined,
+  lang: Lang,
+): string {
+  if (!food) return ''
+  const mine = lang === 'es' ? food.description_es : food.description_en
+  const other = lang === 'es' ? food.description_en : food.description_es
+  return mine || other || food.description || ''
+}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Copy, MoveRight, RotateCcw, Trash2 } from 'lucide-react'
 import { useDeleteMeal, useMoveOrCopyMeal, useRecipes, useReopenMeal, useSaveMeal, useSaveRecipe } from '@/data/hooks'
 import type { Meal, MealType } from '@/lib/types'
@@ -78,27 +78,46 @@ export function MealSheet({
       setTransferType(defaultType ?? 'lunch')
       setForBaby(null)
       setRecipeCategory(defaultType ?? 'lunch')
-      const r = defaultRecipeId ? recipes.find((x) => x.id === defaultRecipeId) : null
-      if (r) {
-        setRecipeId(r.id)
-        setName(r.name)
-        setFoods((r.recipe_ingredients ?? []).map((i) => ({ food_id: i.food_id, quantity: i.quantity })))
-      } else {
-        setRecipeId(null)
-        setName('')
-        setFoods([])
-      }
+      // The recipe we were opened with is taken on its word. Looking it up in
+      // the list first meant that opening this from a recipe before that list
+      // had arrived left the form thinking no recipe was chosen: it offered to
+      // save the meal as a new recipe, and the ingredients came up empty. The
+      // name and the ingredients are filled by the effect below, whenever the
+      // recipe does arrive.
+      setRecipeId(defaultRecipeId ?? null)
+      setName('')
+      setFoods([])
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, meal?.id, defaultDate, defaultType, defaultRecipeId])
 
   const chosen = recipeId ? recipes.find((r) => r.id === recipeId) ?? null : null
 
+  // Fills a new meal from the recipe it was opened with, once that recipe is
+  // there to read. Only on a blank form: anything already typed is theirs.
+  const filled = useRef<string | null>(null)
+  useEffect(() => {
+    if (!open || meal || !defaultRecipeId) return
+    if (filled.current === defaultRecipeId) return
+    const r = recipes.find((x) => x.id === defaultRecipeId)
+    if (!r) return
+    filled.current = defaultRecipeId
+    setName(r.name)
+    setFoods((r.recipe_ingredients ?? []).map((i) => ({ food_id: i.food_id, quantity: i.quantity })))
+  }, [open, meal, defaultRecipeId, recipes])
+
+  useEffect(() => {
+    if (!open) filled.current = null
+  }, [open])
+
   function applyRecipe(id: string) {
     setRecipeId(id || null)
     const r = recipes.find((x) => x.id === id)
     if (!r) return
-    if (!name.trim()) setName(r.name)
+    // The name follows the recipe unless they had written their own. Swapping
+    // the recipe of a meal used to leave the old recipe's name behind, under a
+    // hint promising the name came from the recipe.
+    if (!name.trim() || name.trim() === chosen?.name) setName(r.name)
     setFoods((r.recipe_ingredients ?? []).map((i) => ({ food_id: i.food_id, quantity: i.quantity })))
   }
 

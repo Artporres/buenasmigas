@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useSaveFood } from '@/data/hooks'
+import { useSaveFood, useSetFoodStatus } from '@/data/hooks'
 import type { Food, FoodCategory, FoodStatus } from '@/lib/types'
 import { FOOD_CATEGORIES, FOOD_STATUSES, NUTRITION_TAGS } from '@/lib/constants'
-import { useI18n } from '@/i18n'
+import { foodDescription, useI18n } from '@/i18n'
 import { pictureFor } from '@/lib/images'
 import { Button, Chip, Field, Input, Select, Sheet, Textarea } from './ui'
 import { PhotoInput } from './PhotoInput'
@@ -14,8 +14,9 @@ export function FoodSheet({
   onClose: () => void
   food?: Food | null
 }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const save = useSaveFood()
+  const setFoodStatus = useSetFoodStatus()
   const [nameEs, setNameEs] = useState('')
   const [nameEn, setNameEn] = useState('')
   const [category, setCategory] = useState<FoodCategory>('other')
@@ -31,11 +32,11 @@ export function FoodSheet({
     setNameEs(food?.name_es ?? '')
     setNameEn(food?.name_en ?? '')
     setCategory(food?.category ?? 'other')
-    setDescription(food?.description ?? '')
+    setDescription(foodDescription(food, lang))
     setTags(food?.tags ?? [])
     setStatus(food?.status ?? 'not_introduced')
     setImage(food?.image_url ?? null)
-  }, [open, food])
+  }, [open, food, lang])
 
   async function submit() {
     const es = nameEs.trim()
@@ -43,16 +44,30 @@ export function FoodSheet({
     if (!es && !en) return
     setError(null)
     try {
-      await save.mutateAsync({
+      // The note is written once, in the language they are using. A new food
+      // gets it in both columns, so it reads the same whichever language is
+      // on; an existing one only changes the language being read, so writing
+      // the Spanish note does not wipe the English one of the catalog.
+      const note = description.trim() || null
+      const notes = food
+        ? lang === 'es'
+          ? { description_es: note }
+          : { description_en: note }
+        : { description_es: note, description_en: note }
+
+      const id = await save.mutateAsync({
         id: food?.id,
         name_es: es || en,
         name_en: en || es,
         category,
-        description: description.trim() || null,
+        ...notes,
         tags,
-        status,
         image_url: image,
       })
+      // A status belongs to a child, not to the food, so it travels apart.
+      if (status !== (food?.status ?? 'not_introduced')) {
+        await setFoodStatus.mutateAsync({ id, status })
+      }
       onClose()
     } catch (e) {
       setError((e as Error).message)
@@ -65,8 +80,8 @@ export function FoodSheet({
       onClose={onClose}
       title={food ? t('food.edit') : t('food.add')}
       footer={
-        <Button className="w-full" onClick={() => void submit()} disabled={save.isPending}>
-          {save.isPending ? t('common.saving') : t('common.save')}
+        <Button className="w-full" onClick={() => void submit()} disabled={save.isPending || setFoodStatus.isPending}>
+          {save.isPending || setFoodStatus.isPending ? t('common.saving') : t('common.save')}
         </Button>
       }
     >

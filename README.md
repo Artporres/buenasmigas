@@ -28,7 +28,8 @@ every change shows up on the other device through Supabase realtime.
    (The same thing split in two, if you prefer: `supabase/01_schema.sql` then
    `supabase/02_seed_and_rpc.sql`. Re-running any of them is safe.)
    Then run `supabase/03_add_foods.sql`, `supabase/04_sharing.sql`,
-   `supabase/05_recipes.sql` and `supabase/06_babies.sql`, in that order. `04` is what turns a one-family
+   `supabase/05_recipes.sql`, `supabase/06_babies.sql` and
+   `supabase/07_food_descriptions.sql`, in that order. `04` is what turns a one-family
    install into one where each sign-up creates or joins a family of its own,
    and it makes the photo bucket private; without it the app will sit on the
    welcome screen with nothing to do. `05` gives every family six starter
@@ -38,7 +39,11 @@ every change shows up on the other device through Supabase realtime.
    have more than one child — up to four — and moves each food's history out
    of the food and onto the child it belongs to; the app reads that table from
    this version on, so run it before deploying, or every food will look as
-   though nobody has ever tried it.
+   though nobody has ever tried it. `07` gives the note under a food's name one
+   column per language, as the name already had, and writes the Spanish of the
+   starter catalog; a note a family wrote themselves is left exactly as they
+   wrote it. Run it before deploying too: the app writes to those columns when
+   a food is edited.
 3. In **Authentication → Providers → Email**, make sure email sign-up is enabled.
 4. In **Authentication → URL Configuration**, set **Site URL** to the address the
    app is actually served from. That is where the confirmation link in the sign-up

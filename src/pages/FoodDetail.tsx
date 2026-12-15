@@ -8,7 +8,7 @@ import {
   useDeleteReaction, useFamilyMembers, useFood, useMealsForFood, useReactions,
   useRecipesForFood, useSetFoodStatus, useShoppingMutations,
 } from '@/data/hooks'
-import { foodName, useI18n } from '@/i18n'
+import { foodDescription, foodName, useI18n } from '@/i18n'
 import type { FoodStatus } from '@/lib/types'
 import {
   CATEGORY_EMOJI, FOOD_STATUSES, MEAL_EMOJI, PREPARATIONS, SEVERITIES, SYMPTOMS, TEXTURES,
@@ -57,6 +57,7 @@ export function FoodDetail() {
   if (isLoading || !food) return <Page title=""><Spinner /></Page>
 
   const hero = ownPhoto ?? pictureFor('food', food.name_en)
+  const note = foodDescription(food, lang)
 
   return (
     <Page
@@ -81,7 +82,7 @@ export function FoodDetail() {
             {!hero && <FoodAvatar food={food} size={48} />}
             <div className="min-w-0 flex-1">
               <StatusBadge status={food.status} />
-              {food.description && <p className="mt-1.5 text-sm text-on-surface-variant">{food.description}</p>}
+              {note && <p className="mt-1.5 text-sm text-on-surface-variant">{note}</p>}
             </div>
           </div>
 
