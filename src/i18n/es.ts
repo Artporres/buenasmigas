@@ -245,6 +245,8 @@ export const es: Dict = {
   'suggest.replaceHint': 'Si no lo marcas, dejo intacto lo que ya hay y solo relleno los huecos.',
   'suggest.go': 'Sugerir',
   'suggest.again': 'Otra vez',
+  'suggest.dropAll': 'Quitar todas',
+  'suggest.keepAll': 'Marcar todas',
   'suggest.accept': 'Añadir {n} al planificador',
   'suggest.added': '{n} comidas añadidas',
   'suggest.none': 'No he encontrado nada que proponer.',

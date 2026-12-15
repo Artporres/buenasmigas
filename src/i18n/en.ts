@@ -243,6 +243,8 @@ export const en = {
   'suggest.replaceHint': 'Leave it unticked and I will leave what is there alone and only fill the gaps.',
   'suggest.go': 'Suggest',
   'suggest.again': 'Again',
+  'suggest.dropAll': 'Clear all',
+  'suggest.keepAll': 'Mark all',
   'suggest.accept': 'Add {n} to the planner',
   'suggest.added': '{n} meals added',
   'suggest.none': 'I found nothing to propose.',

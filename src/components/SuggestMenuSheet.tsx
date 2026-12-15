@@ -25,6 +25,11 @@ import type { SuggestNote, Suggestion } from '@/lib/suggest'
 import { Button, Card, Checkbox, Chip, MealIcon, Sheet, Spinner, cn } from './ui'
 import { useToast } from './Toast'
 
+/** Spanish writes weekdays in lower case; a label on its own does not. */
+function upperFirst(s: string) {
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
 export function SuggestMenuSheet({
   open, onClose, days, selectedDay,
 }: {
@@ -105,7 +110,12 @@ export function SuggestMenuSheet({
       title={t('suggest.title')}
       footer={result ? (
         <div className="flex gap-2">
-          <Button variant="ghost" onClick={run} disabled={apply.isPending}>
+          {/*
+            Era «ghost»: texto suelto al lado de un botón sólido, que no
+            parece que se pueda tocar. Pedir otra propuesta es media
+            función de esta hoja, así que tiene cuerpo.
+          */}
+          <Button variant="secondary" onClick={run} disabled={apply.isPending}>
             {t('suggest.again')}
           </Button>
           <Button
@@ -135,7 +145,10 @@ export function SuggestMenuSheet({
               {t('suggest.wholeWeek')}
             </Chip>
             <Chip active={scope === 'day'} onClick={() => setScope('day')}>
-              {format(parseISO(selectedDay), 'EEEE d', { locale: lang === 'es' ? locales.es : locales.en })}
+              {/* Con mayúscula, para que haga pareja con «Toda la semana»
+                  en vez de parecer una frase a medias. */}
+              {upperFirst(format(parseISO(selectedDay), 'EEEE d',
+                { locale: lang === 'es' ? locales.es : locales.en }))}
             </Chip>
           </div>
 
@@ -154,6 +167,18 @@ export function SuggestMenuSheet({
             <p className="py-6 text-center text-sm text-on-surface-variant">{t('suggest.none')}</p>
           ) : (
             <div className="space-y-3">
+              {/*
+                Vienen todas marcadas, que es lo cómodo casi siempre. Pero
+                quien solo quiera dos de dieciocho tenía que ir quitando
+                dieciséis a mano.
+              */}
+              <div className="flex justify-end">
+                <Button size="sm" variant="ghost" onClick={() => setDropped(
+                  dropped.size ? new Set() : new Set(result.suggestions.map(keyOf)),
+                )}>
+                  {dropped.size ? t('suggest.keepAll') : t('suggest.dropAll')}
+                </Button>
+              </div>
               {[...byDay.entries()].map(([date, list]) => (
                 <div key={date}>
                   <p className="mb-1.5 px-1 text-xs font-bold uppercase tracking-wide text-on-surface-variant">

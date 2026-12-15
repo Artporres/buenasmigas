@@ -422,7 +422,7 @@ export function StarRating({
     )
   }
   return (
-    <div className={cn('flex items-center', compact ? '-ml-1' : 'gap-1')} role="radiogroup" aria-label={label}>
+    <div className={cn('flex items-center', compact ? '-ml-1.5' : 'gap-1')} role="radiogroup" aria-label={label}>
       {stars.map((n) => (
         <button
           key={n}
@@ -434,7 +434,12 @@ export function StarRating({
           onClick={() => onChange(value === n ? null : n)}
           className={cn(
             'flex items-center justify-center rounded-full transition-colors duration-150 ease-state hover:bg-surface-variant',
-            compact ? 'h-7 w-7' : 'h-11 w-11',
+            // En la tarjeta el dedo tiene 36 px, pero la fila sigue
+            // midiendo 28 de alto: el margen negativo deja que el área
+            // táctil se meta en el aire de arriba y abajo, donde no hay
+            // nada más que tocar. Se puntúa con una mano y el niño en la
+            // otra, y antes eran 28 px pegados unos a otros.
+            compact ? 'h-9 w-9 -my-1' : 'h-11 w-11',
           )}
         >
           <Star
