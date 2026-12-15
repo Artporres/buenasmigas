@@ -11,8 +11,6 @@ interface Candidate {
   food_id: string
   food: Food
   label: string
-  /** Free text, so quantities are listed rather than added up. */
-  quantities: string[]
   meals: number
 }
 
@@ -20,6 +18,10 @@ interface Candidate {
  * Everything planned for the week that is not already waiting in the list.
  * Only `planned` meals and their `planned` items count: once a meal is done,
  * the shopping for it has happened.
+ *
+ * No amounts. The list says what to buy, not how much: how much depends on
+ * how many children, how old they are and what is already in the fridge, and
+ * a family knows all three better than this app does.
  */
 export function collectPlannedFoods(meals: Meal[], lang: 'en' | 'es'): Candidate[] {
   const byFood = new Map<string, Candidate>()
@@ -32,12 +34,9 @@ export function collectPlannedFoods(meals: Meal[], lang: 'en' | 'es'): Candidate
         food_id: item.food_id,
         food: item.foods,
         label: foodName(item.foods, lang),
-        quantities: [],
         meals: 0,
       }
       entry.meals += 1
-      const q = item.quantity?.trim()
-      if (q && !entry.quantities.includes(q)) entry.quantities.push(q)
       byFood.set(item.food_id, entry)
     }
   }
@@ -96,7 +95,6 @@ export function PlanShoppingSheet({
             await add.mutateAsync(chosen.map((c) => ({
               label: c.label,
               food_id: c.food_id,
-              quantity: c.quantities.join(', ') || null,
             })))
             toast.show(t('planShopping.added', { n: chosen.length }))
             onClose()
@@ -143,10 +141,7 @@ export function PlanShoppingSheet({
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[15px] text-on-surface">{c.label}</span>
                       <span className="block truncate text-xs text-on-surface-variant">
-                        {[
-                          t('planShopping.inMeals', { n: c.meals }),
-                          c.quantities.join(', '),
-                        ].filter(Boolean).join(' · ')}
+                        {t('planShopping.inMeals', { n: c.meals })}
                       </span>
                     </span>
                   </button>

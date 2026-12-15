@@ -125,6 +125,9 @@ export const es: Dict = {
   'meal.bestFirst': 'Mejor valoradas',
   'meal.addMeal': 'Añadir comida',
   'meal.editMeal': 'Editar comida',
+  'meal.forWho': 'Para quién',
+  'meal.forWhoHint': 'Si solo come uno, dilo aquí; si no, es para todos',
+  'meal.everyone': 'Todos',
   'meal.name': 'Nombre de la comida',
   'meal.namePlaceholder': 'p. ej. Puré de zanahoria y pollo',
   'meal.type': 'Toma',
@@ -321,7 +324,7 @@ export const es: Dict = {
 
   'shopping.title': 'Lista de la compra',
   'shopping.add': 'Añadir artículo',
-  'shopping.placeholder': 'p. ej. 2 peras',
+  'shopping.placeholder': 'p. ej. peras',
   'shopping.empty': 'La lista está vacía.',
   'shopping.clearChecked': 'Quitar los marcados',
   'shopping.pending': '{n} por comprar',

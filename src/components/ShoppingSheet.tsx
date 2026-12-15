@@ -65,7 +65,6 @@ export function ShoppingSheet({ open, onClose }: { open: boolean; onClose: () =>
               <span className={cn('min-w-0 flex-1 truncate text-[15px]',
                 item.checked ? 'text-on-surface-variant line-through' : 'text-on-surface')}>
                 {item.label}
-                {item.quantity && <span className="ml-1 text-xs text-on-surface-variant">{item.quantity}</span>}
               </span>
               <button
                 onClick={() => void remove.mutateAsync(item.id)}

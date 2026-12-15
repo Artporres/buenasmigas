@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { addDays, addWeeks, format, isSameDay, startOfWeek } from 'date-fns'
 import { ChevronLeft, ChevronRight, ListPlus, Plus, ShoppingBasket } from 'lucide-react'
-import { useMeals } from '@/data/hooks'
+import { statusOf, useFoodStatuses, useMeals } from '@/data/hooks'
+import { useBabyContext } from '@/state/BabyProvider'
 import { foodName, useI18n } from '@/i18n'
 import { fmtDayLabel, locales, toISODate } from '@/lib/format'
 import { MEAL_TYPES } from '@/lib/constants'
@@ -42,6 +43,25 @@ export function Planner() {
     }
     return map
   }, [meals])
+
+  /**
+   * How many planned foods somebody at the table has never had. With
+   * brothers or sisters a plate can be new to one of them and old to the
+   * other, so a food counts if it is new to any child it is planned for.
+   */
+  const { babies } = useBabyContext()
+  const { data: statuses } = useFoodStatuses()
+  const newToSomeone = useMemo(() => {
+    let n = 0
+    for (const meal of byDay.get(selected) ?? []) {
+      const eaters = meal.baby_id ? [meal.baby_id] : babies.map((b) => b.id)
+      for (const item of meal.meal_items ?? []) {
+        if (item.kind !== 'planned') continue
+        if (eaters.some((b) => statusOf(statuses, b, item.food_id) === 'not_introduced')) n += 1
+      }
+    }
+    return n
+  }, [byDay, selected, babies, statuses])
 
   const dateLocale = lang === 'es' ? locales.es : locales.en
   const rangeLabel =
@@ -212,14 +232,10 @@ export function Planner() {
             })}
           </div>
 
-          {(byDay.get(selected) ?? []).some((m) => (m.meal_items ?? []).some(
-            (i) => i.kind === 'planned' && i.foods?.status === 'not_introduced')) && (
+          {newToSomeone > 0 && (
             <p className="flex items-center gap-2 rounded-xl bg-info-container px-3 py-2 text-xs text-on-info-container ring-1 ring-info-container">
               <StatusDot status="not_introduced" />
-              {t('planner.notIntroducedHint', {
-                n: (byDay.get(selected) ?? []).flatMap((m) => (m.meal_items ?? []))
-                  .filter((i) => i.kind === 'planned' && i.foods?.status === 'not_introduced').length,
-              })}
+              {t('planner.notIntroducedHint', { n: newToSomeone })}
             </p>
           )}
         </div>

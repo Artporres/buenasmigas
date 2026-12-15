@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { subMonths } from 'date-fns'
 import { SlidersHorizontal } from 'lucide-react'
 import { useFoods, useMeals } from '@/data/hooks'
+import { useBabyContext } from '@/state/BabyProvider'
 import { foodName, useI18n } from '@/i18n'
 import { pictureFor } from '@/lib/images'
 import { fmtDayLabel, toISODate } from '@/lib/format'
@@ -26,9 +27,15 @@ export function History() {
 
   const { data: meals = [], isLoading } = useMeals(from, to, true)
 
+  // This screen follows the switcher, like the rest of the history does. A
+  // plate the table shared belongs to both of their stories; one cooked for
+  // the other child does not belong to this one's.
+  const { babyId } = useBabyContext()
+
   const list = useMemo(() => {
     return meals
       .filter((m) => {
+        if (m.baby_id && m.baby_id !== babyId) return false
         if (mealType !== 'all' && m.meal_type !== mealType) return false
         const items = (m.meal_items ?? []).filter((i) => i.kind === 'actual')
         if (foodId && !items.some((i) => i.food_id === foodId)) return false
@@ -42,7 +49,7 @@ export function History() {
         }
         return (b.date + (b.completed_at ?? '')).localeCompare(a.date + (a.completed_at ?? ''))
       })
-  }, [meals, mealType, foodId, category, minRating, order])
+  }, [meals, babyId, mealType, foodId, category, minRating, order])
 
   const grouped = useMemo(() => {
     const map = new Map<string, typeof list>()

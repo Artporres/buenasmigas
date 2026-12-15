@@ -1,7 +1,8 @@
 import { Check, Pencil } from 'lucide-react'
 import type { Meal } from '@/lib/types'
 import { foodName, useI18n } from '@/i18n'
-import { useFamilyMembers, useRateMeal } from '@/data/hooks'
+import { statusOf, useFamilyMembers, useFoodStatuses, useRateMeal } from '@/data/hooks'
+import { useBabyContext } from '@/state/BabyProvider'
 import { Badge, Button, Card, MealIcon, StarRating, cn } from './ui'
 import { StatusDot } from './FoodPicker'
 import { Photo } from './Photo'
@@ -16,7 +17,13 @@ export function MealCard({
 }) {
   const { t, lang } = useI18n()
   const { data: members = [] } = useFamilyMembers()
+  const { babies, babyId } = useBabyContext()
   const rate = useRateMeal()
+  // Whose plate this is decides whose history the dots answer for. A meal
+  // for everybody answers for whoever the switcher is showing.
+  const { data: statuses } = useFoodStatuses()
+  const eater = meal.baby_id ?? babyId
+  const forBaby = meal.baby_id ? babies.find((b) => b.id === meal.baby_id) : null
   const done = meal.status === 'completed'
   const items = (meal.meal_items ?? []).filter((i) => i.kind === (done ? 'actual' : 'planned'))
   const author = members.find((m) => m.id === (done ? meal.completed_by : meal.created_by))
@@ -33,6 +40,11 @@ export function MealCard({
                 {t('meal.' + meal.meal_type)}
                 {showDate && <span className="ml-1 normal-case text-on-surface-variant">· {showDate}</span>}
               </span>
+              {babies.length > 1 && forBaby && (
+                <Badge className="bg-surface-variant text-on-surface-variant ring-outline-variant">
+                  {forBaby.name}
+                </Badge>
+              )}
               <Badge className={done
                 ? 'bg-primary-container text-primary ring-primary-container'
                 : 'bg-secondary-container text-on-secondary-container ring-secondary-container'}>
@@ -65,7 +77,7 @@ export function MealCard({
           <div className="mt-2 flex flex-wrap gap-1.5">
             {items.map((i) => (
               <span key={i.id} className="inline-flex items-center gap-1 rounded-full bg-surface-variant px-2 py-0.5 text-xs text-on-surface-variant">
-                {i.foods && <StatusDot status={i.foods.status} />}
+                {i.foods && <StatusDot status={statusOf(statuses, eater, i.food_id)} />}
                 {foodName(i.foods, lang)}
                 {i.quantity && <span className="text-on-surface-variant">· {i.quantity}</span>}
               </span>

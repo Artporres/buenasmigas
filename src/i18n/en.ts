@@ -123,6 +123,9 @@ export const en = {
   'meal.bestFirst': 'Best rated first',
   'meal.addMeal': 'Add meal',
   'meal.editMeal': 'Edit meal',
+  'meal.forWho': 'Who it is for',
+  'meal.forWhoHint': 'Say so if only one of them eats it; otherwise it is for everybody',
+  'meal.everyone': 'Everybody',
   'meal.name': 'Meal name',
   'meal.namePlaceholder': 'e.g. Carrot and chicken puree',
   'meal.type': 'Meal',
@@ -319,7 +322,7 @@ export const en = {
 
   'shopping.title': 'Shopping list',
   'shopping.add': 'Add an item',
-  'shopping.placeholder': 'e.g. 2 pears',
+  'shopping.placeholder': 'e.g. pears',
   'shopping.empty': 'The list is empty.',
   'shopping.clearChecked': 'Remove ticked items',
   'shopping.pending': '{n} to buy',

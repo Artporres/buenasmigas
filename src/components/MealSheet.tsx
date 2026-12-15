@@ -4,6 +4,7 @@ import { useDeleteMeal, useMoveOrCopyMeal, useRecipes, useReopenMeal, useSaveMea
 import type { Meal, MealType } from '@/lib/types'
 import { MEAL_TYPES, RECIPE_CATEGORIES } from '@/lib/constants'
 import { useI18n } from '@/i18n'
+import { useBabyContext } from '@/state/BabyProvider'
 import { pictureFor } from '@/lib/images'
 import { Button, Checkbox, Chip, Field, Input, MealIcon, RecipeCover, Select, Sheet, Textarea } from './ui'
 import { FoodSelector } from './FoodPicker'
@@ -43,6 +44,9 @@ export function MealSheet({
   const [transfer, setTransfer] = useState<null | 'copy' | 'move'>(null)
   const [transferDate, setTransferDate] = useState(defaultDate)
   const [transferType, setTransferType] = useState<MealType>(defaultType ?? 'lunch')
+  // null is everybody. With one child the question does not arise.
+  const { babies } = useBabyContext()
+  const [forBaby, setForBaby] = useState<string | null>(null)
 
   useEffect(() => {
     if (!open) return
@@ -64,6 +68,7 @@ export function MealSheet({
       setTransferDate(meal.date)
       setTransferType(meal.meal_type)
       setRecipeCategory(meal.meal_type)
+      setForBaby(meal.baby_id)
     } else {
       setDate(defaultDate)
       setType(defaultType ?? 'lunch')
@@ -71,6 +76,7 @@ export function MealSheet({
       setPhoto(null)
       setTransferDate(defaultDate)
       setTransferType(defaultType ?? 'lunch')
+      setForBaby(null)
       setRecipeCategory(defaultType ?? 'lunch')
       const r = defaultRecipeId ? recipes.find((x) => x.id === defaultRecipeId) : null
       if (r) {
@@ -117,6 +123,7 @@ export function MealSheet({
       notes: notes.trim() || null,
       photo_url: photo,
       recipe_id: linkedRecipe,
+      baby_id: forBaby,
       foods,
     })
     if (asRecipe && foods.length) toast.show(t('recipe.savedFromMeal'))
@@ -179,6 +186,21 @@ export function MealSheet({
         <Field label={t('meal.name')} hint={chosen ? t('meal.nameFromRecipe') : undefined}>
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('meal.namePlaceholder')} />
         </Field>
+
+        {babies.length > 1 && (
+          <Field label={t('meal.forWho')} hint={t('meal.forWhoHint')}>
+            <div className="flex flex-wrap gap-1.5">
+              <Chip active={forBaby === null} onClick={() => setForBaby(null)}>
+                {t('meal.everyone')}
+              </Chip>
+              {babies.map((b) => (
+                <Chip key={b.id} active={forBaby === b.id} onClick={() => setForBaby(b.id)}>
+                  {b.name}
+                </Chip>
+              ))}
+            </div>
+          </Field>
+        )}
 
         <FoodSelector value={foods} onChange={setFoods} />
 

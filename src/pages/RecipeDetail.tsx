@@ -4,8 +4,10 @@ import {
   ArrowLeft, CalendarPlus, Clock3, Heart, Pencil, ShoppingBasket, Trash2,
 } from 'lucide-react'
 import {
-  useDeleteRecipe, useFamilyMembers, useRecipe, useRecipeStats, useShoppingMutations, useToggleFavorite,
+  statusOf, useDeleteRecipe, useFamilyMembers, useFoodStatuses, useRecipe, useRecipeStats,
+  useShoppingMutations, useToggleFavorite,
 } from '@/data/hooks'
+import { useBabyContext } from '@/state/BabyProvider'
 import { foodName, useI18n } from '@/i18n'
 import { fmtDate, toISODate } from '@/lib/format'
 import { Button, Card, RecipeCover, SectionTitle, Spinner, StarRating } from '@/components/ui'
@@ -27,6 +29,11 @@ export function RecipeDetail() {
   const del = useDeleteRecipe()
   const { add: addShopping } = useShoppingMutations()
   const { data: stats } = useRecipeStats(id)
+  // A recipe belongs to nobody in particular, so its ingredients answer for
+  // whoever the switcher is showing.
+  const { data: statuses } = useFoodStatuses()
+  const { babyId } = useBabyContext()
+  const ingStatus = (foodId: string) => statusOf(statuses, babyId, foodId)
   const [editOpen, setEditOpen] = useState(false)
   const [planOpen, setPlanOpen] = useState(false)
 
@@ -100,10 +107,11 @@ export function RecipeDetail() {
               variant="secondary"
               onClick={async () => {
                 await addShopping.mutateAsync(
+                  // The recipe's amounts stay in the recipe: the list says
+                  // what to buy, and the family knows how much.
                   ingredients.map((i) => ({
                     label: foodName(i.foods, lang),
                     food_id: i.food_id,
-                    quantity: i.quantity,
                   })),
                 )
                 toast.show(t('food.addedToShopping'))
@@ -141,7 +149,7 @@ export function RecipeDetail() {
                     <div className="truncate text-sm font-bold text-on-surface">{foodName(i.foods, lang)}</div>
                     {i.foods && (
                       <div className="flex items-center gap-1.5 text-xs text-on-surface-variant">
-                        <StatusDot status={i.foods.status} />{t('status.' + i.foods.status)}
+                        <StatusDot status={ingStatus(i.food_id)} />{t('status.' + ingStatus(i.food_id))}
                       </div>
                     )}
                   </div>

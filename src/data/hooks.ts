@@ -205,6 +205,43 @@ export function useFoods() {
   })
 }
 
+/**
+ * Every child's food history in one map, keyed `babyId:foodId` — for the
+ * screens that show a food inside something else (a meal's chips, a recipe's
+ * ingredients, the warning about what nobody has tried) and cannot use the
+ * merged food list, which only answers for one child.
+ *
+ * It is one small query for the whole family rather than one per child, and
+ * its key starts with 'foods' on purpose: every place that already
+ * invalidates the food list refreshes this too.
+ */
+export function useFoodStatuses() {
+  const familyId = useFamilyId()
+  return useQuery({
+    queryKey: ['foods', 'status', familyId],
+    enabled: !!familyId,
+    queryFn: async () => {
+      const { data } = await supabase.from('baby_foods')
+        .select('baby_id, food_id, status').eq('family_id', familyId!)
+      const map = new Map<string, FoodStatus>()
+      for (const r of (data ?? []) as Pick<BabyFood, 'baby_id' | 'food_id' | 'status'>[]) {
+        map.set(`${r.baby_id}:${r.food_id}`, r.status)
+      }
+      return map
+    },
+  })
+}
+
+/** A child with no row for a food has not been given it. */
+export function statusOf(
+  statuses: Map<string, FoodStatus> | undefined,
+  babyId: string | null | undefined,
+  foodId: string,
+): FoodStatus {
+  if (!babyId) return 'not_introduced'
+  return statuses?.get(`${babyId}:${foodId}`) ?? 'not_introduced'
+}
+
 export function useFood(id?: string) {
   const { babyId } = useBabyContext()
   return useQuery({
@@ -457,6 +494,8 @@ export interface MealInput {
   notes?: string | null
   photo_url?: string | null
   recipe_id?: string | null
+  /** The child this plate is for; null means everybody at the table. */
+  baby_id?: string | null
   foods: { food_id: string; quantity?: string | null }[]
 }
 
@@ -464,11 +503,12 @@ export function useSaveMeal() {
   const qc = useQueryClient()
   const familyId = useFamilyId()
   const { profile } = useAuth()
-  // A planned meal is the household's. With one child it is plainly theirs;
-  // with brothers or sisters it is nobody's in particular, and saying so is
-  // better than naming whoever the switcher happened to be showing.
+  // Who the plate is for. With one child the question does not arise and it
+  // is theirs, which is also what keeps their meals going with them if they
+  // are ever deleted. With brothers or sisters it is whoever was chosen, and
+  // null means the whole table.
   const { babies } = useBabyContext()
-  const mealBaby = babies.length === 1 ? babies[0].id : null
+  const only = babies.length === 1 ? babies[0].id : null
   return useMutation({
     mutationFn: async (input: MealInput) => {
       const base = {
@@ -478,6 +518,7 @@ export function useSaveMeal() {
         notes: input.notes ?? null,
         photo_url: input.photo_url ?? null,
         recipe_id: input.recipe_id ?? null,
+        baby_id: only ?? input.baby_id ?? null,
       }
       let mealId = input.id
       if (mealId) {
@@ -485,7 +526,7 @@ export function useSaveMeal() {
         if (error) throw new Error(error.message)
       } else {
         const { data, error } = await supabase.from('meals').insert({
-          ...base, family_id: familyId, baby_id: mealBaby, created_by: profile?.id,
+          ...base, family_id: familyId, created_by: profile?.id,
         }).select('id').single()
         if (error) throw new Error(error.message)
         mealId = (data as { id: string }).id
@@ -506,11 +547,11 @@ export function useSaveMeal() {
 }
 
 /**
- * A plate is cooked once and, in a family with brothers or sisters, eaten by
- * all of them: the planner plans for the household, not for one child. So
- * finishing a meal writes a row for each of them and moves each one's own
- * history forward — one child may have met the carrot weeks before the
- * other, and after this they both have.
+ * Who ate this is written on the meal: one child, or nobody in particular,
+ * which means the table shared it. So finishing a meal writes a row for each
+ * child it was for and moves each one's own history forward — one of them
+ * may have met the carrot weeks before the other, and after this they both
+ * have.
  */
 export function useCompleteMeal() {
   const qc = useQueryClient()
@@ -550,11 +591,14 @@ export function useCompleteMeal() {
       }).eq('id', meal.id)
       if (upErr) throw new Error(upErr.message)
 
-      // one row per food actually eaten, for each child at the table
+      // one row per food actually eaten, for each child this plate was for
+      const ate = meal.baby_id
+        ? babies.filter((b) => b.id === meal.baby_id)
+        : babies
       await supabase.from('consumptions').delete().eq('meal_id', meal.id)
-      if (input.foods.length && babies.length) {
+      if (input.foods.length && ate.length) {
         const { error } = await supabase.from('consumptions').insert(
-          babies.flatMap((b) => input.foods.map((f) => ({
+          ate.flatMap((b) => input.foods.map((f) => ({
             family_id: familyId,
             baby_id: b.id,
             food_id: f.food_id,
@@ -567,7 +611,7 @@ export function useCompleteMeal() {
           }))),
         )
         if (error) throw new Error(error.message)
-        for (const b of babies) {
+        for (const b of ate) {
           for (const f of input.foods) {
             await touchFood(f.food_id, b.id, familyId!, meal.date, profile?.id)
           }
@@ -689,11 +733,8 @@ export function useMoveOrCopyMeal() {
   const qc = useQueryClient()
   const familyId = useFamilyId()
   const { profile } = useAuth()
-  // A planned meal is the household's. With one child it is plainly theirs;
-  // with brothers or sisters it is nobody's in particular, and saying so is
-  // better than naming whoever the switcher happened to be showing.
   const { babies } = useBabyContext()
-  const mealBaby = babies.length === 1 ? babies[0].id : null
+  const only = babies.length === 1 ? babies[0].id : null
   return useMutation({
     mutationFn: async (input: {
       meal: Meal; date: string; meal_type: MealType; mode: 'copy' | 'move'
@@ -706,7 +747,8 @@ export function useMoveOrCopyMeal() {
       }
       const { data, error } = await supabase.from('meals').insert({
         family_id: familyId,
-        baby_id: mealBaby,
+        // A copy is for whoever the original was for.
+        baby_id: only ?? input.meal.baby_id ?? null,
         date: input.date,
         meal_type: input.meal_type,
         name: input.meal.name,
@@ -904,12 +946,14 @@ export function useShoppingMutations() {
   const invalidate = () => qc.invalidateQueries({ queryKey: ['shopping'] })
 
   const add = useMutation({
-    mutationFn: async (items: { label: string; food_id?: string | null; quantity?: string | null }[]) => {
+    // No amounts: the list is what to buy, not how much. The column stays
+    // for what is already written in it.
+    mutationFn: async (items: { label: string; food_id?: string | null }[]) => {
       if (!items.length) return
       const { error } = await supabase.from('shopping_items').insert(
         items.map((i) => ({
           family_id: familyId, label: i.label, food_id: i.food_id ?? null,
-          quantity: i.quantity ?? null, created_by: profile?.id,
+          created_by: profile?.id,
         })),
       )
       if (error) throw new Error(error.message)
