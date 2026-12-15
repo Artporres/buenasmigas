@@ -183,20 +183,24 @@ export function suggestMenu(input: SuggestInput): SuggestResult {
         let best: Recipe | null = null
         let bestScore = Infinity
         for (const r of fits) {
-          // Repeating inside the same week is the thing to avoid hardest.
+          // Repeating the same recipe inside the week is the worst.
           let score = (usedInBatch.get(r.id) ?? 0) * 1000
-          // Then something cooked a few days ago.
-          const last = lastCooked.get(r.id)
-          if (last) {
-            const ago = daysBetween(last, input.today)
-            if (ago < 14) score += (14 - ago) * 10
-          }
-          // Then repeating the same foods twice in one day.
+
+          // Then eating the same thing twice in one day. Chicken and potato
+          // for lunch and again for dinner is what a parent notices first,
+          // so this weighs more than any of it being cooked last week.
           const mine = new Set((r.recipe_ingredients ?? []).map((i) => i.food_id))
           for (const other of sameDay) {
             for (const i of other.recipe.recipe_ingredients ?? []) {
-              if (mine.has(i.food_id)) score += 5
+              if (mine.has(i.food_id)) score += 30
             }
+          }
+
+          // And last, something that was on the table recently.
+          const last = lastCooked.get(r.id)
+          if (last) {
+            const ago = daysBetween(last, input.today)
+            if (ago < 14) score += (14 - ago) * 4
           }
           // A nudge, so two equally good recipes do not always come out in
           // the same order.
