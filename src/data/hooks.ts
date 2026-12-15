@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/state/AuthProvider'
 import { useBabyContext } from '@/state/BabyProvider'
+import type { Suggestion } from '@/lib/suggest'
 import type {
   Baby, BabyFood, Consumption, Family, Food, FoodStatus, Meal, MealType,
   Profile, Reaction, Recipe, ShoppingItem,
@@ -715,6 +716,67 @@ export function useReopenMeal() {
       qc.invalidateQueries({ queryKey: ['foods'] })
       qc.invalidateQueries({ queryKey: ['recipeStats'] })
     },
+  })
+}
+
+/**
+ * Write a set of suggested meals into the planner, after the family has
+ * looked at them and dropped the ones they did not want.
+ *
+ * Nothing is written until they press the button: suggesting is free, and
+ * this is the one step that touches the week everybody shares.
+ */
+export function useApplySuggestions() {
+  const qc = useQueryClient()
+  const familyId = useFamilyId()
+  const { profile } = useAuth()
+  const { babies } = useBabyContext()
+  const only = babies.length === 1 ? babies[0].id : null
+  return useMutation({
+    mutationFn: async (input: { suggestions: Suggestion[]; replacing: string[] }) => {
+      if (input.replacing.length) {
+        const { error } = await supabase.from('meals').delete().in('id', input.replacing)
+        if (error) throw new Error(error.message)
+      }
+      if (!input.suggestions.length) return 0
+
+      const { data, error } = await supabase.from('meals').insert(
+        input.suggestions.map((s) => ({
+          family_id: familyId,
+          baby_id: only ?? s.baby_id,
+          date: s.date,
+          meal_type: s.meal_type,
+          name: s.recipe.name,
+          recipe_id: s.recipe.id,
+          created_by: profile?.id,
+        })),
+      ).select('id, date, meal_type, baby_id')
+      if (error) throw new Error(error.message)
+
+      // Match each new row back to the suggestion it came from by the slot it
+      // fills, not by the order it came back in: a suggestion is the only one
+      // for its day, sitting and child, so the slot is a safe name for it and
+      // nothing hangs on what the server decides to return first.
+      const rows = (data ?? []) as Pick<Meal, 'id' | 'date' | 'meal_type' | 'baby_id'>[]
+      const slot = (m: { date: string; meal_type: string; baby_id: string | null }) =>
+        `${m.date}|${m.meal_type}|${m.baby_id ?? 'all'}`
+      const bySlot = new Map(rows.map((r) => [slot(r), r.id]))
+
+      const items = input.suggestions.flatMap((s) =>
+        (s.recipe.recipe_ingredients ?? []).map((ing) => ({
+          meal_id: bySlot.get(slot({ ...s, baby_id: only ?? s.baby_id })),
+          food_id: ing.food_id,
+          kind: 'planned',
+          quantity: ing.quantity,
+        })),
+      ).filter((i) => i.meal_id)
+      if (items.length) {
+        const { error: itemsError } = await supabase.from('meal_items').insert(items)
+        if (itemsError) throw new Error(itemsError.message)
+      }
+      return input.suggestions.length
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['meals'] }),
   })
 }
 

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { addDays, addWeeks, format, isSameDay, startOfWeek } from 'date-fns'
-import { ChevronLeft, ChevronRight, ListPlus, Plus, ShoppingBasket } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ListPlus, Plus, ShoppingBasket, Sparkles } from 'lucide-react'
 import { statusOf, useFoodStatuses, useMeals } from '@/data/hooks'
 import { useBabyContext } from '@/state/BabyProvider'
 import { foodName, useI18n } from '@/i18n'
@@ -14,6 +14,7 @@ import { MealSheet } from '@/components/MealSheet'
 import { CompleteMealSheet } from '@/components/CompleteMealSheet'
 import { ShoppingSheet } from '@/components/ShoppingSheet'
 import { PlanShoppingSheet } from '@/components/PlanShoppingSheet'
+import { SuggestMenuSheet } from '@/components/SuggestMenuSheet'
 import { StatusDot } from '@/components/FoodPicker'
 
 export function Planner() {
@@ -25,6 +26,7 @@ export function Planner() {
   const [completing, setCompleting] = useState<Meal | null>(null)
   const [shopping, setShopping] = useState(false)
   const [toShopping, setToShopping] = useState(false)
+  const [suggest, setSuggest] = useState(false)
 
   const days = useMemo(
     () => Array.from({ length: 7 }, (_, i) => addDays(anchor, i)),
@@ -113,9 +115,14 @@ export function Planner() {
         </div>
       </div>
 
-      <Button variant="secondary" className="w-full" onClick={() => setToShopping(true)}>
-        <ListPlus size={17} /> {t('planner.toShopping')}
-      </Button>
+      <div className="flex gap-2">
+        <Button variant="secondary" className="flex-1" onClick={() => setSuggest(true)}>
+          <Sparkles size={17} /> {t('suggest.button')}
+        </Button>
+        <Button variant="secondary" className="flex-1" onClick={() => setToShopping(true)}>
+          <ListPlus size={17} /> {t('planner.toShopping')}
+        </Button>
+      </div>
 
       {isLoading ? (
         <Spinner />
@@ -250,6 +257,13 @@ export function Planner() {
       />
       <CompleteMealSheet open={!!completing} onClose={() => setCompleting(null)} meal={completing} />
       <ShoppingSheet open={shopping} onClose={() => setShopping(false)} />
+      <SuggestMenuSheet
+        open={suggest}
+        onClose={() => setSuggest(false)}
+        days={days.map(toISODate)}
+        selectedDay={selected}
+      />
+
       <PlanShoppingSheet open={toShopping} onClose={() => setToShopping(false)} meals={meals} />
     </Page>
   )
