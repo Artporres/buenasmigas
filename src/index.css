@@ -169,4 +169,15 @@ body {
   }
 }
 
-input, select, textarea, button { font-family: inherit; font-size: 16px; }
+/*
+  Los 16 px son para que Safari en iOS no haga zoom al tocar un campo. El
+  problema era dónde estaban: fuera de toda capa, y en Tailwind 4 lo que
+  está fuera de capa le gana a cualquier utilidad, pase lo que pase con la
+  especificidad. Así que `text-sm` y compañía no hacían nada en un botón,
+  en toda la app, y los botones pequeños nunca fueron pequeños de letra.
+  Dentro de `base` sigue siendo el valor por defecto y vuelve a poder
+  cambiarse desde una clase, que es lo que el código creía que pasaba.
+*/
+@layer base {
+  input, select, textarea, button { font-family: inherit; font-size: 16px; }
+}

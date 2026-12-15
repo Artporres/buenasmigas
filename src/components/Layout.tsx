@@ -60,7 +60,12 @@ export function Page({
             {subtitle && (
               <p className="truncate text-xs font-medium tabular-nums text-on-surface-variant">{subtitle}</p>
             )}
-            <h1 className="truncate font-display text-headline text-on-surface">{title}</h1>
+            {/*
+              Hasta dos líneas antes de cortar. «Avena con manzana y canela»
+              se quedaba en «Avena con manzan…» teniendo sitio de sobra justo
+              debajo, y el nombre de una receta es lo que estás buscando.
+            */}
+            <h1 className="line-clamp-2 text-balance font-display text-headline text-on-surface">{title}</h1>
           </div>
           {right}
         </div>

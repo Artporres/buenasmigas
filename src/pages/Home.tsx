@@ -150,12 +150,18 @@ export function Home() {
         </div>
       }
     >
+      {/*
+        Texto algo menor y menos aire a los lados para que «Registrar
+        comida» quepa en una línea. La altura de 48 px no se toca: son los
+        dos botones que se tocan con el pulgar y un niño en el otro brazo.
+        Si una traducción no cabe, vuelve a partirse, que es lo correcto.
+      */}
       <section aria-label={t('home.quickActions')} className="grid grid-cols-2 gap-2">
-        <Button onClick={() => setSheet({ type: 'lunch' })}>
-          <Plus size={19} /> {t('home.logMeal')}
+        <Button compact onClick={() => setSheet({ type: 'lunch' })}>
+          <Plus size={17} /> {t('home.logMeal')}
         </Button>
-        <Button variant="secondary" onClick={() => navigate('/foods?new=1')}>
-          <Apple size={19} /> {t('home.newFood')}
+        <Button variant="secondary" compact onClick={() => navigate('/foods?new=1')}>
+          <Apple size={17} /> {t('home.newFood')}
         </Button>
       </section>
 
@@ -165,7 +171,13 @@ export function Home() {
             <div className="min-w-0">
               <h2 className="font-display text-title-sm text-on-surface">{t('home.thisWeek')}</h2>
               <p className="text-sm tabular-nums text-on-surface-variant">
-                {t('home.weekSummary', { tried, fresh })}
+                {/*
+                  Sin ninguno nuevo, la frase sobraba por la mitad: se
+                  partía en dos líneas, se metía debajo del enlace del
+                  planificador y encima anunciaba un cero cada semana que
+                  no se estrena nada, que son muchas.
+                */}
+                {t(fresh ? 'home.weekSummary' : 'home.weekSummaryNone', { tried, fresh })}
               </p>
             </div>
             <button

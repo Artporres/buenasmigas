@@ -69,6 +69,7 @@ export const en = {
   'home.shoppingList': 'Shopping list',
   'home.thisWeek': 'This week',
   'home.weekSummary': '{tried} foods tried · {fresh} new this week',
+  'home.weekSummaryNone': '{tried} foods tried',
   'home.recentIntroductions': 'Recent introductions',
   'home.noIntroductions': 'You have not introduced any food yet.',
   'home.firstTried': 'First tried on {date}',

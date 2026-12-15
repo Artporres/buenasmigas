@@ -71,6 +71,7 @@ export const es: Dict = {
   'home.shoppingList': 'Lista de la compra',
   'home.thisWeek': 'Esta semana',
   'home.weekSummary': '{tried} alimentos probados · {fresh} nuevos esta semana',
+  'home.weekSummaryNone': '{tried} alimentos probados',
   'home.recentIntroductions': 'Introducciones recientes',
   'home.noIntroductions': 'Todavía no habéis introducido ningún alimento.',
   'home.firstTried': 'Primera vez el {date}',

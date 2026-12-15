@@ -22,9 +22,17 @@ const variants: Record<Variant, string> = {
   danger: 'bg-surface text-error ring-1 ring-error-container hover:bg-error-container',
 }
 
+/**
+ * `compact` keeps the 48 px a thumb needs and only takes in the sides and
+ * the type, for a long label that would otherwise wrap. It is a prop and
+ * not a className because `cn` above merely joins: a `px-3` passed from
+ * outside does not beat the `px-4` in here, the style sheet decides, and
+ * the one that loses is whichever Tailwind happened to write first.
+ */
 export function Button({
-  variant = 'primary', className, size = 'md', ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: 'sm' | 'md' }) {
+  variant = 'primary', className, size = 'md', compact, ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> &
+   { variant?: Variant; size?: 'sm' | 'md'; compact?: boolean }) {
   return (
     <button
       {...props}
@@ -37,7 +45,9 @@ export function Button({
         'transition-colors duration-150 ease-state',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
         'focus-visible:ring-offset-background disabled:opacity-50 disabled:pointer-events-none',
-        size === 'sm' ? 'min-h-[36px] px-3 py-1.5 text-sm' : 'min-h-[48px] px-4 py-2.5 text-[15px]',
+        size === 'sm' ? 'min-h-[36px] px-3 py-1.5 text-sm'
+          : compact ? 'min-h-[48px] px-3 py-2.5 text-sm'
+          : 'min-h-[48px] px-4 py-2.5 text-[15px]',
         variants[variant],
         className,
       )}
@@ -74,8 +84,13 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
   )
 }
 
+// 16 px exactos, y no 15: por debajo de eso Safari en iOS hace zoom al
+// enfocar un campo y deja la pantalla torcida. Antes lo imponía una regla
+// suelta en index.css, fuera de capa, que de paso anulaba el tamaño de
+// letra de TODOS los botones. La regla volvió a su capa, así que el motivo
+// vive aquí, donde se ve al leer el componente.
 const inputBase =
-  'w-full rounded-md border-0 bg-surface-variant px-3 py-2.5 text-[15px] text-on-surface ' +
+  'w-full rounded-md border-0 bg-surface-variant px-3 py-2.5 text-[16px] text-on-surface ' +
   'ring-1 ring-outline-variant placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary'
 
 export function Input({ className, ...p }: InputHTMLAttributes<HTMLInputElement>) {

@@ -145,10 +145,18 @@ export function Foods() {
                       <Badge className="bg-secondary-container text-on-secondary-container ring-secondary-container">{t('food.customBadge')}</Badge>
                     )}
                   </div>
+                  {/*
+                    El estado no se encoge. Antes competía con las etiquetas
+                    por el ancho y se recortaban todas a la vez: «Bien
+                    tolera…», «Grasas saludab…», «Fi…». De las tres cosas,
+                    la que hay que poder leer de un vistazo es el estado;
+                    las etiquetas están enteras en la ficha, así que aquí va
+                    una sola y es ella la que cede el sitio.
+                  */}
                   <div className="flex items-center gap-1.5 text-xs text-on-surface-variant">
                     <StatusDot status={f.status} />
-                    <span className="truncate">{t('status.' + f.status)}</span>
-                    {f.tags.slice(0, 2).map((x) => (
+                    <span className="shrink-0">{t('status.' + f.status)}</span>
+                    {f.tags.slice(0, 1).map((x) => (
                       <span key={x} className="truncate rounded-full bg-surface-variant px-1.5 text-[10px] font-semibold text-on-surface-variant">
                         {t('tag.' + x)}
                       </span>

@@ -3,7 +3,7 @@ import type { Meal } from '@/lib/types'
 import { foodName, useI18n } from '@/i18n'
 import { statusOf, useFamilyMembers, useFoodStatuses, useRateMeal } from '@/data/hooks'
 import { useBabyContext } from '@/state/BabyProvider'
-import { Badge, Button, Card, MealIcon, StarRating, cn } from './ui'
+import { Badge, Button, Card, MealIcon, StarRating } from './ui'
 import { StatusDot } from './FoodPicker'
 import { Photo } from './Photo'
 
@@ -36,9 +36,20 @@ export function MealCard({
           <MealIcon type={meal.meal_type} size={18} />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-medium text-on-surface-variant">
+              {/*
+                Toma, día y quién la apuntó, en una sola línea. Antes el
+                nombre iba en una fila para él solo al pie de cada tarjeta,
+                y en una lista de un mes eso es una fila de cada cuatro
+                gastada en repetir «Marcada como comida por Arturo».
+              */}
+              <span
+                className="min-w-0 truncate text-[11px] font-medium text-on-surface-variant"
+                title={author ? t(done ? 'meal.completedBy' : 'meal.recordedBy',
+                                 { name: author.display_name }) : undefined}
+              >
                 {t('meal.' + meal.meal_type)}
                 {showDate && <span className="ml-1 normal-case text-on-surface-variant">· {showDate}</span>}
+                {author && <span className="ml-1 normal-case">· {author.display_name}</span>}
               </span>
               {babies.length > 1 && forBaby && (
                 <Badge className="bg-surface-variant text-on-surface-variant ring-outline-variant">
@@ -94,17 +105,13 @@ export function MealCard({
           <p className="mt-2 text-sm text-on-surface-variant">{meal.observations}</p>
         )}
 
-        <div className={cn('mt-2.5 flex items-center justify-between gap-2',
-          !author && !onComplete && 'hidden')}>
-          <span className="truncate text-[11px] text-on-surface-variant">
-            {author && t(done ? 'meal.completedBy' : 'meal.recordedBy', { name: author.display_name })}
-          </span>
-          {!done && onComplete && (
+        {!done && onComplete && (
+          <div className="mt-2.5 flex justify-end">
             <Button size="sm" onClick={() => onComplete(meal)}>
               <Check size={15} /> {t('meal.markCompleted')}
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </Card>
   )
