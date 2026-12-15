@@ -184,21 +184,16 @@ grant execute on function public.ensure_profile(text, text) to authenticated;
 -- Storage bucket for meal / food / reaction photos
 -- ------------------------------------------------------------
 insert into storage.buckets (id, name, public)
-values ('media', 'media', true)
+values ('media', 'media', false)
 on conflict (id) do nothing;
 
-drop policy if exists "media read" on storage.objects;
-create policy "media read" on storage.objects for select
-  using (bucket_id = 'media');
-
-drop policy if exists "media insert" on storage.objects;
-create policy "media insert" on storage.objects for insert to authenticated
-  with check (bucket_id = 'media');
-
-drop policy if exists "media update" on storage.objects;
-create policy "media update" on storage.objects for update to authenticated
-  using (bucket_id = 'media') with check (bucket_id = 'media');
-
-drop policy if exists "media delete" on storage.objects;
-create policy "media delete" on storage.objects for delete to authenticated
-  using (bucket_id = 'media');
+-- The bucket's own rules are NOT here: they live in 04_sharing.sql, which is
+-- where "mine" starts to mean something, and which makes the bucket private.
+--
+-- They used to be here too, in the loose shape of the days when there was one
+-- family and the bucket was public: read allowed for anyone, write for anyone
+-- signed in. 04 then replaced them. Which was fine once, and a trap ever
+-- after: this file says it is safe to run again, and running it again put the
+-- loose rules back, handing every family's photos to anybody holding the
+-- publishable key — and that key ships inside the app. So this file no longer
+-- has an opinion about them, and running it again cannot loosen anything.

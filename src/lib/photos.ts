@@ -13,6 +13,9 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { supabase } from './supabase'
 
+/** What the service worker calls the photo cache; see vite.config.ts. */
+const PHOTO_CACHE = 'littlebites-images'
+
 /** A week per signature, refreshed at six days: no link dies on screen. */
 const EXPIRES_IN = 60 * 60 * 24 * 7
 const REFRESH_AFTER = 1000 * 60 * 60 * 24 * 6
@@ -78,10 +81,22 @@ export function rememberPhoto(path: string, url: string) {
 }
 
 /** On sign-out, so the next person on this phone starts with nothing. */
+/**
+ * Forgets the family's photos on this device.
+ *
+ * The signed links were the easy half. The pictures themselves are kept by
+ * the service worker, by path and ignoring the signature, so that a photo
+ * already seen does not travel twice — which also meant that signing out left
+ * a month of a baby's meals sitting in the browser's cache of whoever used
+ * the phone next. Now they go when the session goes.
+ */
 export function clearPhotos() {
   cache.clear()
   queue.clear()
   emit()
+  // Best effort: an old browser without caches, or one that refuses, just
+  // keeps them until they expire, and that is no reason to fail signing out.
+  void globalThis.caches?.delete(PHOTO_CACHE).catch(() => undefined)
 }
 
 /**

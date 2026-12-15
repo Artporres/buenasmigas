@@ -477,6 +477,9 @@ create policy invitations_select on invitations for select to authenticated
 -- are, since moving a file means re-uploading it.
 -- ------------------------------------------------------------
 
+-- This file is the only one that has an opinion about the bucket's rules.
+-- 02 used to create a loose set first and let this one tighten them, which
+-- made re-running 02 a way to re-open the bucket; see 08_lock_media.sql.
 update storage.buckets set public = false where id = 'media';
 
 create or replace function public.media_is_mine(p_name text)

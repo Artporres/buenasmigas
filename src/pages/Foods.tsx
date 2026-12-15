@@ -59,7 +59,7 @@ export function Foods() {
           <span className="text-sm font-bold text-on-surface">
             {t('food.introduced', { done: introduced, total: foods.length })}
           </span>
-          <span className="text-xs font-bold text-primary-container0">{pct}%</span>
+          <span className="text-xs font-bold text-primary">{pct}%</span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-surface-variant">
           <div className="h-full rounded-full bg-primary transition-all" style={{ width: pct + '%' }} />

@@ -53,7 +53,7 @@ export function useUpdateFamily() {
     mutationFn: async (patch: { id: string; name: string }) => {
       const { error } = await supabase
         .from('families').update({ name: patch.name }).eq('id', patch.id)
-      if (error) throw error
+      if (error) throw new Error(error.message)
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['family'] }),
   })
@@ -95,7 +95,7 @@ export function useUpdateBaby() {
     mutationFn: async (patch: Partial<Baby> & { id: string }) => {
       const { id, ...rest } = patch
       const { error } = await supabase.from('babies').update(rest).eq('id', id)
-      if (error) throw error
+      if (error) throw new Error(error.message)
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['babies'] }),
   })
@@ -141,7 +141,7 @@ export function useUpdateProfile() {
     mutationFn: async (patch: Partial<Profile> & { id: string }) => {
       const { id, ...rest } = patch
       const { error } = await supabase.from('profiles').update(rest).eq('id', id)
-      if (error) throw error
+      if (error) throw new Error(error.message)
     },
     onSuccess: async () => {
       await refreshProfile()
@@ -392,14 +392,30 @@ export function useAddConsumption() {
   })
 }
 
+/**
+ * Reopening a meal takes back what finishing it wrote. Deleting one
+ * consumption by hand did not: the food stayed «introducido», with a «última
+ * vez» pointing at something that no longer existed. Same undo, same rules —
+ * only the app's own bookkeeping, never a status a parent set themselves.
+ */
 export function useDeleteConsumption() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (id: string) => {
+      const { data } = await supabase.from('consumptions')
+        .select('food_id, baby_id').eq('id', id).maybeSingle()
+      const row = data as { food_id: string; baby_id: string | null } | null
+
       const { error } = await supabase.from('consumptions').delete().eq('id', id)
       if (error) throw new Error(error.message)
+
+      if (row?.baby_id) await untouchFood(row.food_id, row.baby_id)
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['consumptions'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['consumptions'] })
+      qc.invalidateQueries({ queryKey: ['foods'] })
+      qc.invalidateQueries({ queryKey: ['food'] })
+    },
   })
 }
 
@@ -469,19 +485,23 @@ export function useMeals(from: string, to: string, onlyCompleted = false) {
 }
 
 export function useMealsForFood(foodId?: string) {
+  const { babyId } = useBabyContext()
   return useQuery({
-    queryKey: ['mealsForFood', foodId],
+    queryKey: ['mealsForFood', foodId, babyId],
     enabled: !!foodId,
     queryFn: async () => {
       const res = await supabase.from('meal_items')
-        .select('kind, meals ( id, date, meal_type, name, status )')
+        .select('kind, meals ( id, date, meal_type, name, status, baby_id )')
         .eq('food_id', foodId!)
       if (res.error) throw new Error(res.error.message)
       const rows = (res.data ?? []) as unknown as { meals: Meal; kind: string }[]
       const seen = new Set<string>()
       return rows
         .map((r) => r.meals)
-        .filter((m) => m && !seen.has(m.id) && seen.add(m.id))
+        // This sits under the switcher, so it answers for the child it is
+        // showing. A plate with no name on it was the whole table's.
+        .filter((m) => m && (!m.baby_id || m.baby_id === babyId))
+        .filter((m) => !seen.has(m.id) && seen.add(m.id))
         .sort((a, b) => b.date.localeCompare(a.date))
     },
   })
@@ -612,11 +632,15 @@ export function useCompleteMeal() {
           }))),
         )
         if (error) throw new Error(error.message)
-        for (const b of ate) {
-          for (const f of input.foods) {
-            await touchFood(f.food_id, b.id, familyId!, meal.date, profile?.id)
-          }
-        }
+        // One pair, one row: no two of these write the same place, so they
+        // can go together. Finishing a plate of five foods for two children
+        // used to be twenty trips to the server, one after another, with a
+        // parent watching a spinner over mobile data.
+        await Promise.all(
+          ate.flatMap((b) =>
+            input.foods.map((f) => touchFood(f.food_id, b.id, familyId!, meal.date, profile?.id)),
+          ),
+        )
       }
     },
     onSuccess: () => {
@@ -708,7 +732,7 @@ export function useReopenMeal() {
 
       // Completing the meal may have marked foods as introduced; it did not
       // happen after all.
-      for (const c of pairs) await untouchFood(c.food_id, c.baby_id!)
+      await Promise.all(pairs.map((c) => untouchFood(c.food_id, c.baby_id!)))
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['meals'] })

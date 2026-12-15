@@ -258,7 +258,7 @@ export function FoodDetail() {
             {recipes.map((r) => (
               <Link key={r.id} to={'/recipes/' + r.id}
                 className="flex items-center gap-2.5 rounded-2xl bg-surface px-3 py-2.5 ring-1 ring-outline-variant">
-                <ChefHat size={17} className="text-primary-container0" />
+                <ChefHat size={17} className="text-on-primary-container" />
                 <span className="flex-1 truncate text-sm font-semibold text-on-surface">{r.name}</span>
               </Link>
             ))}
