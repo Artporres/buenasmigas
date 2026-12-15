@@ -21,11 +21,15 @@ export const STATUS_CLASS: Record<FoodStatus, string> = {
   needs_review: 'bg-warning-container text-on-warning-container ring-warning-container',
 }
 
+/**
+ * The ink of the status mark. Text colours, not backgrounds: the mark is
+ * drawn, so its shape carries the meaning too and the colour only tints it.
+ */
 export const STATUS_DOT: Record<FoodStatus, string> = {
-  not_introduced: 'bg-muted',
-  introduced: 'bg-info',
-  well_tolerated: 'bg-success',
-  needs_review: 'bg-warning',
+  not_introduced: 'text-muted',
+  introduced: 'text-info',
+  well_tolerated: 'text-success',
+  needs_review: 'text-warning',
 }
 
 /** Pill colours per food category, each with a text tone that reads on it. */

@@ -9,6 +9,7 @@ export const en = {
   'common.close': 'Close',
   'common.choose': 'Choose one',
   'common.noMatches': 'Nothing by that name',
+  'common.clearFilters': 'Clear filters',
   'common.search': 'Search',
   'common.all': 'All',
   'common.none': 'None',
@@ -323,7 +324,6 @@ export const en = {
   'history.minRatingTop': 'Only 5',
   'history.results': '{n} meals',
   'history.results_one': '1 meal',
-  'history.clearFilters': 'Clear filters',
 
   'shopping.title': 'Shopping list',
   'shopping.placeholder': 'e.g. pears',

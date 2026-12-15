@@ -36,6 +36,11 @@ export function Recipes() {
     })
   }, [recipes, q, cat, favOnly])
 
+  // Same trap as in Foods: with a filter on, an empty grid does not mean
+  // there are no recipes, and telling a parent to write their first one
+  // when they have eleven is simply wrong.
+  const filtering = q.trim() !== '' || cat !== 'all' || favOnly
+
   return (
     <Page
       title={t('recipe.title')}
@@ -62,9 +67,19 @@ export function Recipes() {
       {isLoading ? (
         <Spinner />
       ) : list.length === 0 ? (
-        <EmptyState title={t('recipe.empty')} action={
-          <Button size="sm" onClick={() => setOpen(true)}><Plus size={15} /> {t('recipe.add')}</Button>
-        } />
+        filtering ? (
+          <EmptyState title={t('common.noMatches')} action={
+            <Button size="sm" variant="ghost" onClick={() => {
+              setQ(''); setCat('all'); setFavOnly(false)
+            }}>
+              {t('common.clearFilters')}
+            </Button>
+          } />
+        ) : (
+          <EmptyState title={t('recipe.empty')} action={
+            <Button size="sm" onClick={() => setOpen(true)}><Plus size={15} /> {t('recipe.add')}</Button>
+          } />
+        )
       ) : (
         <div className="grid grid-cols-2 gap-2.5">
           {list.map((r) => (

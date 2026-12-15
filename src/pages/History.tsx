@@ -154,7 +154,7 @@ export function History() {
                 setMinRating(0); setOrder('date')
               }}
             >
-              {t('history.clearFilters')}
+              {t('common.clearFilters')}
             </Button>
           )}
         </Card>

@@ -13,12 +13,26 @@ import { useFamily } from '@/data/hooks'
 import { Button, Card } from '@/components/ui'
 import { AccountPage, NavRow } from './AccountPage'
 
+/**
+ * Whether we are running from the home screen instead of a browser tab.
+ * The card explaining how to install the app is noise to someone who
+ * already did, and that is most of the time, since that is the point. iOS
+ * Safari never learned the standard question, so it gets asked its own.
+ */
+function isInstalled() {
+  const nav = navigator as Navigator & { standalone?: boolean }
+  if (nav.standalone === true) return true
+  return ['standalone', 'minimal-ui', 'fullscreen']
+    .some((m) => window.matchMedia(`(display-mode: ${m})`).matches)
+}
+
 export function Account() {
   const { t } = useI18n()
   const { profile, signOut } = useAuth()
   const { data: family } = useFamily()
 
   const initial = (profile?.display_name || '?').charAt(0).toUpperCase()
+  const installed = isInstalled()
 
   return (
     <AccountPage title={t('profile.title')} back="/">
@@ -61,13 +75,15 @@ export function Account() {
         />
       </Card>
 
-      <Card className="flex gap-3 p-4">
-        <Smartphone size={20} className="shrink-0 text-primary" />
-        <div>
-          <p className="text-sm font-bold text-on-surface">{t('profile.installTitle')}</p>
-          <p className="text-xs text-on-surface-variant">{t('profile.installBody')}</p>
-        </div>
-      </Card>
+      {!installed && (
+        <Card className="flex gap-3 p-4">
+          <Smartphone size={20} className="shrink-0 text-primary" />
+          <div>
+            <p className="text-sm font-bold text-on-surface">{t('profile.installTitle')}</p>
+            <p className="text-xs text-on-surface-variant">{t('profile.installBody')}</p>
+          </div>
+        </Card>
+      )}
 
       <Button variant="ghost" className="w-full" onClick={() => void signOut()}>
         <LogOut size={16} /> {t('auth.signOut')}

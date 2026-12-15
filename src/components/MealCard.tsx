@@ -77,7 +77,12 @@ export function MealCard({
           <div className="mt-2 flex flex-wrap gap-1.5">
             {items.map((i) => (
               <span key={i.id} className="inline-flex items-center gap-1 rounded-full bg-surface-variant px-2 py-0.5 text-xs text-on-surface-variant">
-                {i.foods && <StatusDot status={statusOf(statuses, eater, i.food_id)} />}
+                {i.foods && (
+                  <StatusDot
+                    status={statusOf(statuses, eater, i.food_id)}
+                    label={t('status.' + statusOf(statuses, eater, i.food_id))}
+                  />
+                )}
                 {foodName(i.foods, lang)}
                 {i.quantity && <span className="text-on-surface-variant">· {i.quantity}</span>}
               </span>

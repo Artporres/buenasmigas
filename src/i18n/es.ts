@@ -11,6 +11,7 @@ export const es: Dict = {
   'common.close': 'Cerrar',
   'common.choose': 'Elige una opción',
   'common.noMatches': 'Nada con ese nombre',
+  'common.clearFilters': 'Quitar filtros',
   'common.search': 'Buscar',
   'common.all': 'Todo',
   'common.none': 'Ninguno',
@@ -325,7 +326,6 @@ export const es: Dict = {
   'history.minRatingTop': 'Solo 5',
   'history.results': '{n} comidas',
   'history.results_one': '1 comida',
-  'history.clearFilters': 'Quitar filtros',
 
   'shopping.title': 'Lista de la compra',
   'shopping.placeholder': 'p. ej. peras',

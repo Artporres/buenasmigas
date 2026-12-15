@@ -8,8 +8,44 @@ import { pictureFor } from '@/lib/images'
 import { usePhotoUrl } from '@/lib/photos'
 import { Badge, Button, Chip, Input, Sheet, cn } from './ui'
 
-export function StatusDot({ status, className }: { status: FoodStatus; className?: string }) {
-  return <span className={cn('inline-block h-2 w-2 shrink-0 rounded-full', STATUS_DOT[status], className)} />
+/**
+ * How a food stands with this child, said by shape as much as by colour.
+ *
+ * On a meal card the chips carry no words, so this mark is the only thing
+ * on screen saying whether a food is settled or still being watched. Colour
+ * alone would keep that from the one person in twelve who cannot separate
+ * green from amber, so the outline says it too: an empty ring for what has
+ * not been tried, half filled once it has, solid when it sat well, and a
+ * triangle for what you are keeping an eye on.
+ *
+ * Pass `label` wherever no words sit beside it, so a screen reader has
+ * something to read; leave it out next to the status text, which already
+ * says it.
+ */
+export function StatusDot({ status, className, label }: {
+  status: FoodStatus; className?: string; label?: string
+}) {
+  return (
+    <svg
+      viewBox="0 0 10 10"
+      className={cn('inline-block h-2.5 w-2.5 shrink-0', STATUS_DOT[status], className)}
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+    >
+      {status === 'needs_review' ? (
+        <path d="M5 0.6 9.4 9.2 0.6 9.2Z" fill="currentColor" />
+      ) : (
+        <>
+          <circle
+            cx="5" cy="5" r="4" strokeWidth="2" stroke="currentColor"
+            fill={status === 'well_tolerated' ? 'currentColor' : 'none'}
+          />
+          {status === 'introduced' && <path d="M5 1a4 4 0 0 1 0 8Z" fill="currentColor" />}
+        </>
+      )}
+    </svg>
+  )
 }
 
 export function StatusBadge({ status }: { status: FoodStatus }) {

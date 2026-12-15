@@ -41,6 +41,11 @@ export function Foods() {
     })
   }, [foods, q, cat, status, tag])
 
+  // Whether anything is narrowing the list. An empty list means two very
+  // different things, and saying the wrong one sends a parent looking for a
+  // food that is right there behind a filter they forgot about.
+  const filtering = q.trim() !== '' || cat !== 'all' || status !== 'all' || tag !== null
+
   const introduced = foods.filter((f) => f.status !== 'not_introduced').length
   const pct = foods.length ? Math.round((introduced / foods.length) * 100) : 0
 
@@ -155,7 +160,20 @@ export function Foods() {
             </li>
           ))}
           {!list.length && (
-            <li className="py-10 text-center text-sm text-on-surface-variant">{t('common.empty')}</li>
+            <li className="flex flex-col items-center gap-2 py-10 text-center text-sm text-on-surface-variant">
+              {filtering ? (
+                <>
+                  {t('common.noMatches')}
+                  <Button size="sm" variant="ghost" onClick={() => {
+                    setQ(''); setCat('all'); setStatus('all'); setTag(null)
+                  }}>
+                    {t('common.clearFilters')}
+                  </Button>
+                </>
+              ) : (
+                t('common.empty')
+              )}
+            </li>
           )}
         </ul>
       )}

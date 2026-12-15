@@ -30,6 +30,10 @@ export function Button({
       {...props}
       className={cn(
         'inline-flex items-center justify-center gap-2 rounded-md font-medium',
+        // An icon beside a label is a flex item like any other, so a label
+        // that wraps to two or three lines squeezes it sideways until it is
+        // a smear. It has one size and keeps it.
+        '[&>svg]:shrink-0',
         'transition-colors duration-150 ease-state',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
         'focus-visible:ring-offset-background disabled:opacity-50 disabled:pointer-events-none',
