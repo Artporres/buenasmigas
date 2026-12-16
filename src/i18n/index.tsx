@@ -49,6 +49,17 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
 }
 
+/**
+ * The same lookup as `t`, in a language you name.
+ *
+ * `t` belongs to the render that made it, so a function that changes the
+ * language and then announces it would announce it in the language it is
+ * leaving: «Guardado» on a screen that already reads English.
+ */
+export function tIn(l: Lang, key: string) {
+  return dicts[l][key] ?? dicts.en[key] ?? key
+}
+
 export function useI18n() {
   const ctx = useContext(I18nContext)
   if (!ctx) throw new Error('useI18n must be used inside I18nProvider')

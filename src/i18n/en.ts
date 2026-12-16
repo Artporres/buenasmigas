@@ -350,6 +350,7 @@ export const en = {
   'account.familyHint': 'Who gets into the diary',
   'account.data': 'Your data',
   'account.dataHint': 'Download and privacy notice',
+  'account.languageHint': 'Saved right away, on your other devices too.',
   'account.displayNameHint': 'How the others see you in the diary',
   'account.familyNameHint': 'Whoever joins with your invitation will see it',
   'account.sharedNote': 'This belongs to the family: change it and it changes for everyone.',

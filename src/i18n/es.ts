@@ -352,6 +352,7 @@ export const es: Dict = {
   'account.familyHint': 'Quién entra en el diario',
   'account.data': 'Tus datos',
   'account.dataHint': 'Descarga y aviso de privacidad',
+  'account.languageHint': 'Se guarda al momento, también en tus otros dispositivos.',
   'account.displayNameHint': 'Así te ven los demás en el diario',
   'account.familyNameHint': 'Lo verán quienes entren con tu invitación',
   'account.sharedNote': 'Estos datos son de la familia: si los cambias, cambian para todos.',

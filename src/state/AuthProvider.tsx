@@ -46,9 +46,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfileError(null)
     const p = (Array.isArray(data) ? data[0] : data) as Profile
     setProfile(p ?? null)
-    if (p?.locale && (p.locale === 'en' || p.locale === 'es') && !localStorage.getItem('lb.lang')) {
-      setLang(p.locale)
-    }
+    // El perfil manda sobre la copia local. Antes esto solo se aplicaba si
+    // no había nada en localStorage, y nunca lo había: I18nProvider escribe
+    // ahí nada más montarse, mucho antes de que llegue el perfil. Así que el
+    // idioma que elegías no viajaba a tu otro móvil, que se quedaba con el
+    // del navegador. `ensure_profile` no toca `locale` de un perfil que ya
+    // existe, así que lo de la base de datos es lo que tú elegiste.
+    if (p?.locale === 'en' || p?.locale === 'es') setLang(p.locale)
   }
 
   useEffect(() => {
