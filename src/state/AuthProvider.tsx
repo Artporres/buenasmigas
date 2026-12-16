@@ -88,7 +88,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: { display_name: name } },
+          options: {
+            data: { display_name: name },
+            // A dónde vuelve el enlace del correo. Sin esto lo decide el
+            // «Site URL» del panel de Supabase, que es un segundo sitio
+            // donde acordarse de la dirección cuando la app se mueve: al
+            // renombrar el repositorio se quedó apuntando a una página que
+            // ya no existe, y quien confirmaba desde el navegador acababa
+            // en un 404 (la cuenta sí quedaba confirmada, porque eso pasa
+            // antes de la redirección). La app sabe dónde la sirven.
+            //
+            // Supabase solo respeta esta dirección si encaja con alguna de
+            // sus «Redirect URLs»; si no, vuelve a caer en el Site URL.
+            emailRedirectTo: new URL(import.meta.env.BASE_URL, location.origin).href,
+          },
         })
         if (error) throw error
         return { needsConfirm: !data.session }

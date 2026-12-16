@@ -59,6 +59,11 @@ every change shows up on the other device through Supabase realtime.
    | **Site URL** | `https://artporres.github.io/buenasmigas/` |
    | **Redirect URLs** | `https://artporres.github.io/buenasmigas/**`<br>`http://localhost:5178/**` |
 
+   La app envía su propia dirección de vuelta (`emailRedirectTo`), así que
+   lo que de verdad manda es la lista de **Redirect URLs**: si la dirección
+   no encaja con ninguna, Supabase vuelve a caer en el Site URL. Al mover la
+   app de sitio hay que tocar las dos.
+
    Keeping localhost in **Redirect URLs** is what lets you develop against the
    same project without breaking the links in the real sign-up emails.
 
