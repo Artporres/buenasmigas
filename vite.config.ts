@@ -43,7 +43,11 @@ export default defineConfig(({ mode }) => {
         ],
         manifest: {
           name: 'Buenas Migas',
-          short_name: 'Migas',
+          // Entero también debajo del icono. Doce caracteres es lo que
+          // recomienda web.dev para no arriesgarse, no un límite: iOS
+          // primero aprieta el espaciado y solo recorta si aun así no
+          // cabe. Con letras estrechas como estas, cabe.
+          short_name: 'Buenas Migas',
           description: 'Shared baby food tracker and meal planner',
           theme_color: '#FAF8F3',
           background_color: '#FAF8F3',
