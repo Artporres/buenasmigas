@@ -53,6 +53,11 @@ export const es: Dict = {
   'auth.haveAccount': '¿Ya tienes cuenta? Entra',
   'auth.signOut': 'Cerrar sesión',
   'auth.checkEmail': 'Revisa tu correo para confirmar la cuenta y después entra.',
+  'auth.errWrong': 'El correo o la contraseña no son correctos.',
+  'auth.errUnconfirmed': 'Te falta confirmar la cuenta. Busca el correo que te mandamos.',
+  'auth.errExists': 'Ya hay una cuenta con ese correo. Entra con ella.',
+  'auth.errTooManyEmails': 'Han salido demasiados correos en poco rato. Inténtalo dentro de un rato.',
+  'auth.errTooMany': 'Demasiados intentos seguidos. Espera un momento y vuelve a probar.',
   'auth.minPassword': 'Usa al menos 6 caracteres.',
   'auth.intro': 'Cada uno entra con su cuenta y compartís el mismo diario familiar.',
 

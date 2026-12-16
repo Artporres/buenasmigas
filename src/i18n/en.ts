@@ -51,6 +51,11 @@ export const en = {
   'auth.haveAccount': 'Already have an account? Sign in',
   'auth.signOut': 'Sign out',
   'auth.checkEmail': 'Check your inbox to confirm your email, then sign in.',
+  'auth.errWrong': 'That email or password is not right.',
+  'auth.errUnconfirmed': 'The account is not confirmed yet. Look for the email we sent you.',
+  'auth.errExists': 'There is already an account with that email. Sign in instead.',
+  'auth.errTooManyEmails': 'Too many emails have gone out in a short time. Try again in a while.',
+  'auth.errTooMany': 'Too many attempts in a row. Wait a moment and try again.',
   'auth.minPassword': 'Use at least 6 characters.',
   'auth.intro': 'Both parents sign in with their own account and share the same family diary.',
 

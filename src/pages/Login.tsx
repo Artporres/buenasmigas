@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '@/state/AuthProvider'
+import { authErrorKey } from '@/lib/authError'
 import { useI18n } from '@/i18n'
 import { Button, Card, Checkbox, Field, Input, Sheet } from '@/components/ui'
 import { PrivacyNotice } from '@/components/PrivacyNotice'
@@ -11,7 +12,10 @@ export function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  // La clave, no la frase ya traducida: en esta pantalla está el botón
+  // EN/ES, y un error escrito en el idioma de hace dos toques se queda
+  // ahí plantado mientras el resto cambia.
+  const [error, setError] = useState<{ key: string | null; raw: string } | null>(null)
   const [info, setInfo] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [accepted, setAccepted] = useState(false)
@@ -33,7 +37,7 @@ export function Login() {
         }
       }
     } catch (err) {
-      setError((err as Error).message)
+      setError({ key: authErrorKey(err), raw: (err as Error).message })
     } finally {
       setBusy(false)
     }
@@ -94,7 +98,11 @@ export function Login() {
             </div>
           )}
 
-          {error && <p className="rounded-xl bg-error-container px-3 py-2 text-sm text-error">{error}</p>}
+          {error && (
+            <p className="rounded-xl bg-error-container px-3 py-2 text-sm text-error">
+              {error.key ? t(error.key) : error.raw}
+            </p>
+          )}
           {info && <p className="rounded-xl bg-primary-container px-3 py-2 text-sm text-primary">{info}</p>}
 
           <Button type="submit" className="w-full" disabled={busy || (mode === 'up' && !accepted)}>
