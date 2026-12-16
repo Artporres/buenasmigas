@@ -1,5 +1,5 @@
 -- ============================================================
--- LittleBites — schema
+-- Buenas Migas — schema
 -- Run this in the Supabase SQL editor (Project -> SQL -> New query).
 -- Safe to re-run.
 -- ============================================================

@@ -14,7 +14,7 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { supabase } from './supabase'
 
 /** What the service worker calls the photo cache; see vite.config.ts. */
-const PHOTO_CACHE = 'littlebites-images'
+const PHOTO_CACHE = 'buenasmigas-images'
 
 /** A week per signature, refreshed at six days: no link dies on screen. */
 const EXPIRES_IN = 60 * 60 * 24 * 7

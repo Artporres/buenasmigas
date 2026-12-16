@@ -1,7 +1,7 @@
 import type { Dict } from './en'
 
 export const es: Dict = {
-  'app.name': 'LittleBites',
+  'app.name': 'Buenas Migas',
   'app.tagline': 'Vuestro diario de alimentación compartido',
 
   'common.save': 'Guardar',
@@ -57,7 +57,7 @@ export const es: Dict = {
   'auth.intro': 'Cada uno entra con su cuenta y compartís el mismo diario familiar.',
 
   'blocked.closedTitle': 'Esta familia está cerrada',
-  'blocked.closedBody': 'LittleBites está pensado para dos madres o padres y las dos cuentas ya existen, así que no puede entrar nadie más. Si esta debería ser tu cuenta, pídeselo a la familia.',
+  'blocked.closedBody': 'Buenas Migas es para dos madres o padres, y las dos cuentas ya existen, así que no puede entrar nadie más. Si esta debería ser tu cuenta, pídeselo a la familia.',
   'blocked.errorTitle': 'No se ha podido abrir el diario',
   'blocked.errorBody': 'Has entrado, pero no se ha podido cargar tu perfil. Comprueba la conexión y vuelve a intentarlo.',
 
@@ -164,7 +164,7 @@ export const es: Dict = {
   'food.notUsed': 'Todavía no se usa en ninguna receta ni comida.',
   'food.markAs': 'Cambiar estado',
   'food.customBadge': 'Propio',
-  'food.disclaimer': 'LittleBites no diagnostica alergias ni establece ninguna causa. Estas notas son solo un registro para vosotros y vuestro pediatra.',
+  'food.disclaimer': 'Buenas Migas no diagnostica alergias ni establece ninguna causa. Estas notas son solo un registro para vosotros y vuestro pediatra.',
   'food.addedToShopping': 'Añadido a la lista de la compra',
   'food.statusHint': 'El estado lo decidís vosotros: nada se cambia automáticamente.',
 
@@ -366,7 +366,7 @@ export const es: Dict = {
   'profile.members': 'Miembros de la familia',
   'profile.saved': 'Guardado',
   'profile.installTitle': 'Instalar la app',
-  'profile.installBody': 'Abre el menú del navegador y elige «Añadir a la pantalla de inicio» para usar LittleBites como una app.',
+  'profile.installBody': 'Abre el menú del navegador y elige «Añadir a la pantalla de inicio» para usar Buenas Migas como una app.',
 
 
   // --- onboarding: una cuenta nueva eligiendo familia ---
@@ -402,7 +402,7 @@ export const es: Dict = {
   'onb.copy': 'Copiar',
   'onb.copied': 'Copiado',
   'onb.share': 'Compartir',
-  'onb.shareText': 'Únete a nuestro diario de alimentación en LittleBites. Tu código: {code}',
+  'onb.shareText': 'Únete a nuestro diario de alimentación en Buenas Migas. Tu código: {code}',
   'onb.inviteAnother': 'Invitar a otra persona',
   'onb.enter': 'Entrar',
   'onb.joinTitle': 'Escribe el código',

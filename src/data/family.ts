@@ -204,7 +204,7 @@ export async function exportFamilyData(familyId: string, familyName: string) {
   const out: Record<string, unknown> = {
     exported_at: new Date().toISOString(),
     family: familyName,
-    note: 'LittleBites export. Photo fields hold the path of the photo inside your family folder.',
+    note: 'Buenas Migas export. Photo fields hold the path of the photo inside your family folder.',
   }
   for (const table of tables) {
     // the two child tables hang off their parent and have no family of their own
@@ -219,7 +219,7 @@ export async function exportFamilyData(familyId: string, familyName: string) {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `littlebites-${new Date().toISOString().slice(0, 10)}.json`
+  a.download = `buenasmigas-${new Date().toISOString().slice(0, 10)}.json`
   a.click()
   URL.revokeObjectURL(url)
 }

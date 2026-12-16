@@ -1,5 +1,5 @@
 -- ============================================================
--- LittleBites — starter food catalog + bootstrap RPC
+-- Buenas Migas — starter food catalog + bootstrap RPC
 -- Run AFTER 01_schema.sql. Safe to re-run.
 -- ============================================================
 
@@ -164,7 +164,7 @@ begin
   -- join the existing family, or create the first one
   select id into v_family from families order by created_at asc limit 1;
   if v_family is null then
-    insert into families (name) values ('LittleBites') returning id into v_family;
+    insert into families (name) values ('Buenas Migas') returning id into v_family;
     insert into babies (family_id, name) values (v_family, 'Baby');
     perform seed_foods(v_family);
   end if;

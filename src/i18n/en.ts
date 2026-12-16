@@ -1,5 +1,5 @@
 export const en = {
-  'app.name': 'LittleBites',
+  'app.name': 'Buenas Migas',
   'app.tagline': 'Your shared baby feeding diary',
 
   'common.save': 'Save',
@@ -55,7 +55,7 @@ export const en = {
   'auth.intro': 'Both parents sign in with their own account and share the same family diary.',
 
   'blocked.closedTitle': 'This family is closed',
-  'blocked.closedBody': 'LittleBites is set up for two parents and both accounts already exist, so no one else can join. If this should be your account, ask the family to sign you in instead.',
+  'blocked.closedBody': 'Buenas Migas is set up for two parents and both accounts already exist, so no one else can join. If this should be your account, ask the family to sign you in instead.',
   'blocked.errorTitle': 'Could not open the diary',
   'blocked.errorBody': 'You are signed in, but your profile could not be loaded. Check your connection and try again.',
 
@@ -162,7 +162,7 @@ export const en = {
   'food.notUsed': 'Not used in any recipe or meal yet.',
   'food.markAs': 'Change status',
   'food.customBadge': 'Custom',
-  'food.disclaimer': 'LittleBites does not diagnose allergies and does not establish any cause. These notes are only a record for you and your paediatrician.',
+  'food.disclaimer': 'Buenas Migas does not diagnose allergies and does not establish any cause. These notes are only a record for you and your paediatrician.',
   'food.addedToShopping': 'Added to the shopping list',
   'food.statusHint': 'Status is always yours to set — nothing changes it automatically.',
 
@@ -364,7 +364,7 @@ export const en = {
   'profile.members': 'Family members',
   'profile.saved': 'Saved',
   'profile.installTitle': 'Install the app',
-  'profile.installBody': 'Open the browser menu and choose "Add to home screen" to use LittleBites like a native app.',
+  'profile.installBody': 'Open the browser menu and choose "Add to home screen" to use Buenas Migas like a native app.',
 
 
   // --- onboarding: a new account choosing a family ---
@@ -400,7 +400,7 @@ export const en = {
   'onb.copy': 'Copy',
   'onb.copied': 'Copied',
   'onb.share': 'Share',
-  'onb.shareText': 'Join our baby feeding diary on LittleBites. Your code: {code}',
+  'onb.shareText': 'Join our baby feeding diary on Buenas Migas. Your code: {code}',
   'onb.inviteAnother': 'Invite somebody else',
   'onb.enter': 'Go in',
   'onb.joinTitle': 'Type the code',

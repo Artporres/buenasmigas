@@ -14,7 +14,7 @@ type Section = { title: string; body: string[] }
 
 const es: Section[] = [
   {
-    title: 'Qué es LittleBites',
+    title: 'Qué es Buenas Migas',
     body: [
       'Una aplicación personal para apuntar lo que come un bebé y compartirlo con quien lo cuida. No es un producto sanitario: no diagnostica alergias, no establece causas y no sustituye a vuestro pediatra.',
     ],
@@ -69,7 +69,7 @@ const es: Section[] = [
 
 const en: Section[] = [
   {
-    title: 'What LittleBites is',
+    title: 'What Buenas Migas is',
     body: [
       'A personal app for writing down what a baby eats and sharing it with whoever looks after them. It is not a medical device: it does not diagnose allergies, does not establish causes and does not replace your paediatrician.',
     ],

@@ -6,14 +6,14 @@ import { fileURLToPath, URL } from 'node:url'
 import { copyFileSync, existsSync } from 'node:fs'
 
 /**
- * GitHub Pages serves this repo under /littlebites/, so the production build
+ * GitHub Pages serves this repo under /buenasmigas/, so the production build
  * needs that prefix. The dev server stays at the root, which keeps the
  * Supabase Site URL for development a plain http://localhost:5178.
  */
-const REPO_BASE = '/littlebites/'
+const REPO_BASE = '/buenasmigas/'
 
 /**
- * GitHub Pages has no SPA rewrite: a hard load of /littlebites/planner would
+ * GitHub Pages has no SPA rewrite: a hard load of /buenasmigas/planner would
  * 404. Serving the same document as 404.html makes Pages hand the app back,
  * and the router then resolves the path as usual.
  */
@@ -42,8 +42,8 @@ export default defineConfig(({ mode }) => {
           'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
         ],
         manifest: {
-          name: 'LittleBites',
-          short_name: 'LittleBites',
+          name: 'Buenas Migas',
+          short_name: 'Migas',
           description: 'Shared baby food tracker and meal planner',
           theme_color: '#FAF8F3',
           background_color: '#FAF8F3',
@@ -69,7 +69,7 @@ export default defineConfig(({ mode }) => {
               urlPattern: ({ url }) => url.pathname.includes('/storage/v1/object/'),
               handler: 'CacheFirst',
               options: {
-                cacheName: 'littlebites-images',
+                cacheName: 'buenasmigas-images',
                 expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 30 },
                 // A private photo is read through a signed link, and the
                 // signature changes every time it is renewed. Without this the

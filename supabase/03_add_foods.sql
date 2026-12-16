@@ -1,5 +1,5 @@
 -- ============================================================
--- LittleBites — seven foods added after the catalog was first seeded
+-- Buenas Migas — seven foods added after the catalog was first seeded
 -- Run this in the Supabase SQL editor (Project -> SQL -> New query).
 -- Safe to re-run: a food already there is left untouched.
 --

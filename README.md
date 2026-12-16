@@ -1,10 +1,10 @@
-# LittleBites 🥄
+# Buenas Migas 🥄
 
 A private, mobile-first PWA for Arturo and Ainhoa to share one baby feeding
 diary: foods tried, meals planned, recipes saved and everything actually eaten.
 Interface in **Spanish and English**, switchable at any time.
 
-Live at **<https://artporres.github.io/littlebites/>**, rebuilt on every push to `main`.
+Live at **<https://artporres.github.io/buenasmigas/>**, rebuilt on every push to `main`.
 
 - **Home** — today's meals by type, feeding overview, upcoming meals, quick actions
 - **Foods** — catalog of 72 starter foods + your own, introduction status, consumptions, reactions
@@ -56,8 +56,8 @@ every change shows up on the other device through Supabase realtime.
 
    | Field | Value |
    |---|---|
-   | **Site URL** | `https://artporres.github.io/littlebites/` |
-   | **Redirect URLs** | `https://artporres.github.io/littlebites/**`<br>`http://localhost:5178/**` |
+   | **Site URL** | `https://artporres.github.io/buenasmigas/` |
+   | **Redirect URLs** | `https://artporres.github.io/buenasmigas/**`<br>`http://localhost:5178/**` |
 
    Keeping localhost in **Redirect URLs** is what lets you develop against the
    same project without breaking the links in the real sign-up emails.
@@ -119,10 +119,10 @@ npm run preview   # serve the production build locally
 ### GitHub Pages — what this repo does
 
 Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site
-and publishes it to <https://artporres.github.io/littlebites/>. Two details make
+and publishes it to <https://artporres.github.io/buenasmigas/>. Two details make
 a single-page app work from a repository subpath:
 
-- **Base path.** `vite.config.ts` sets `base` to `/littlebites/` in production and
+- **Base path.** `vite.config.ts` sets `base` to `/buenasmigas/` in production and
   `/` in development, and everything derives from it: the asset URLs, the
   router's `basename` (`src/App.tsx`), and the PWA manifest's `id`, `start_url`
   and `scope`. An asset referenced from code must go through
@@ -130,7 +130,7 @@ a single-page app work from a repository subpath:
 - **Deep links.** Pages has no rewrite rules, so a small `spaFallback` plugin
   copies `dist/index.html` to `dist/404.html` after each build. Pages serves that
   for any unknown path, the app boots and the router takes over, which is why
-  `/littlebites/planner` survives a cold load, a refresh and a bookmark.
+  `/buenasmigas/planner` survives a cold load, a refresh and a bookmark.
 
 The workflow reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from
 **repository secrets** (Settings → Secrets and variables → Actions); a guard step
@@ -146,7 +146,7 @@ refresh, and point the Supabase **Site URL** at the new address.
 
 ### Installing it on a phone
 
-Served over HTTPS, it is installable: open <https://artporres.github.io/littlebites/>
+Served over HTTPS, it is installable: open <https://artporres.github.io/buenasmigas/>
 in Safari (iPhone) or Chrome (Android) and use **Add to home screen**. It then
 runs as a standalone app, without browser chrome, and everything already cached
 keeps working offline.

@@ -26,7 +26,7 @@ import { AccountBaby } from '@/pages/account/AccountBaby'
 import { AccountFamily } from '@/pages/account/AccountFamily'
 import { AccountData } from '@/pages/account/AccountData'
 
-/** '' while developing, '/littlebites' once served from GitHub Pages. */
+/** '' while developing, '/buenasmigas' once served from GitHub Pages. */
 const BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 const queryClient = new QueryClient({

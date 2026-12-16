@@ -1,5 +1,5 @@
 -- ============================================================
--- LittleBites — several families, invitations, private photos
+-- Buenas Migas — several families, invitations, private photos
 -- Run AFTER 03_add_foods.sql, in the Supabase SQL editor.
 -- Safe to re-run.
 --

@@ -1,5 +1,5 @@
 /**
- * delete-account — the only place in LittleBites that can really delete.
+ * delete-account — the only place in Buenas Migas that can really delete.
  *
  * Two things cannot be done from the browser, and both of them are here:
  * removing the row in `auth.users` (which needs the service key, and must

@@ -1,5 +1,5 @@
 -- ============================================================
--- LittleBites · 05 · Six recipes to open with
+-- Buenas Migas · 05 · Six recipes to open with
 --
 -- The recipes page used to greet a new family with nothing at all. These
 -- six fill it, one per category, so the grid shows six different covers

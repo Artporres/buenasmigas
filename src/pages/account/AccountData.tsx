@@ -24,7 +24,7 @@ export function AccountData() {
     if (!familyId || busy) return
     setBusy(true)
     try {
-      await exportFamilyData(familyId, family?.name ?? 'LittleBites')
+      await exportFamilyData(familyId, family?.name ?? 'Buenas Migas')
     } catch {
       toast.show(t('common.error'))
     } finally {
